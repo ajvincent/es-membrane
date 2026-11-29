@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { StructureKind, SyntaxKind, Structure, forEachStructureChild, Node, CodeBlockWriter, Writers, printStructure, ConstructorTypeNode, ModuleResolutionKind, ScriptTarget, ModuleKind, Project } from 'ts-morph';
+import { StructureKind, CodeBlockWriter, printStructure, Node, SyntaxKind, Structure, forEachStructureChild, Writers, ConstructorTypeNode, ModuleResolutionKind, ScriptTarget, ModuleKind, Project } from 'ts-morph';
 import MultiMixinBuilder from 'mixin-decorators';
 import path from 'node:path';
 
@@ -23,10 +23,9 @@ var StatementStructureKind;
     StatementStructureKind[StatementStructureKind["Module"] = 1002000015] = "Module";
     StatementStructureKind[StatementStructureKind["With"] = 1002000016] = "With";
     StatementStructureKind[StatementStructureKind["NotEmitted"] = 1002000017] = "NotEmitted";
+    StatementStructureKind[StatementStructureKind["Labeled"] = 1002000018] = "Labeled";
     /** @deprecated */
-    StatementStructureKind[StatementStructureKind["UnknownWriter"] = 1002000018] = "UnknownWriter";
-    /** @deprecated */
-    StatementStructureKind[StatementStructureKind["Empty"] = 1002000019] = "Empty";
+    StatementStructureKind[StatementStructureKind["UnknownWriter"] = 1002000019] = "UnknownWriter";
 })(StatementStructureKind || (StatementStructureKind = {}));
 
 var TypeStructureKind;
@@ -175,7 +174,765 @@ function isTypeElementMemberStructure(structure) {
 }
 
 function isStatementedStructure(structure) {
-    return isTSMorphStatementedStructure(structure);
+    if (isTSMorphStatementedStructure(structure))
+        return true;
+    switch (structure.kind) {
+        case StatementStructureKind.Block:
+            return true;
+    }
+    return false;
+}
+
+class StatementStructureClassesMapClass extends Map {
+    clone(structure) {
+        switch (structure.kind) {
+            case StructureKind.Class:
+            case StructureKind.Enum:
+            case StructureKind.ExportAssignment:
+            case StructureKind.ExportDeclaration:
+            case StructureKind.Function:
+            case StructureKind.ImportDeclaration:
+            case StructureKind.Interface:
+            case StructureKind.Module:
+            case StructureKind.TypeAlias:
+            case StructureKind.VariableStatement:
+                return StructureClassesMap.clone(structure);
+        }
+        return this.get(structure.kind).clone(structure);
+    }
+    cloneArray(structures) {
+        return structures.map((structure) => this.clone(structure));
+    }
+}
+const StatementStructureClassesMap = new StatementStructureClassesMapClass();
+
+const COPY_FIELDS = Symbol("copy fields");
+const REPLACE_WRITER_WITH_STRING = Symbol("replaceWriterWithString");
+const STRUCTURE_CHILDREN = Symbol("otherwise unreachable structure and type-structure children");
+const WRITE_BETWEEN_TRIVIA = Symbol("write contents between trivia");
+const WRITE_STATEMENTS_SEQUENCE = Symbol("write statements sequence");
+
+const WRITER_FUNCTION_KEY = Symbol("writerFunction");
+const DEREGISTER_WRITER = Symbol("deregister writerFunction");
+class WriterStructuresBase {
+    static #writerToStructureMap = new WeakMap();
+    static getWriterStructureForCallback(writer) {
+        return WriterStructuresBase.#writerToStructureMap.get(writer);
+    }
+    writerFunction = (writer) => {
+        this[WRITER_FUNCTION_KEY](writer);
+    };
+    constructor() {
+        WriterStructuresBase.#writerToStructureMap.set(this.writerFunction, this);
+    }
+    /** @internal */
+    [DEREGISTER_WRITER]() {
+        WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
+    }
+    /**
+     * Write a start token, invoke a block, and write the end token, in that order.
+     * @param writer - the code block writer.
+     * @param startToken - the start token.
+     * @param endToken - the end token.
+     * @param newLine - true if we should call `.newLine()` after the start and before the end.
+     * @param indent - true if we should indent the block statements.
+     * @param block - the callback to execute for the block statements.
+     *
+     * @see {@link https://github.com/dsherret/code-block-writer/issues/44}
+     */
+    static pairedWrite(writer, startToken, endToken, newLine, indent, block) {
+        writer.write(startToken);
+        if (newLine)
+            writer.newLine();
+        if (indent)
+            writer.indent(block);
+        else
+            block();
+        if (newLine)
+            writer.newLine();
+        writer.write(endToken);
+    }
+}
+
+const BUILD_ARRAY_WRAPPER = Symbol("build new array");
+const GET_OUTER_TYPE = Symbol("get outer type");
+const CONVERT_OUTER_TO_INNER = Symbol("convert outer type to inner type");
+
+/**
+ * This is a minimalist ProxyHandler for methods of Array.prototype.
+ * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy#handler_functions}
+ *
+ * @internal
+ */
+class ArrayPrototypeProxyHandler {
+    static #shadowToMethodName = new WeakMap();
+    static #proxyToArrayImpl = new WeakMap();
+    /** The prototype to use for shadow targets. */
+    static proto = [];
+    static {
+        const handler = new ArrayPrototypeProxyHandler();
+        for (const key of Reflect.ownKeys(Array.prototype)) {
+            if (key === "length")
+                continue;
+            const shadow = function () {
+                // do nothing
+            };
+            const proxy = new Proxy(shadow, handler);
+            const desc = {
+                configurable: false,
+                enumerable: true,
+                writable: false,
+                value: proxy,
+            };
+            Reflect.defineProperty(this.proto, key, desc);
+            this.#shadowToMethodName.set(shadow, key);
+        }
+        // length get/set support
+        {
+            const shadowGetter = function () {
+                // do nothing
+            };
+            const proxyGetter = new Proxy(shadowGetter, handler);
+            this.#shadowToMethodName.set(shadowGetter, "getLength");
+            const shadowSetter = function () {
+                // do nothing
+            };
+            const proxySetter = new Proxy(shadowSetter, handler);
+            this.#shadowToMethodName.set(shadowSetter, "setLength");
+            const desc = {
+                configurable: false,
+                enumerable: false,
+                get: proxyGetter,
+                set: proxySetter,
+            };
+            Reflect.defineProperty(this.proto, "length", desc);
+        }
+    }
+    /**
+     * Tie a proxy to its shadow array implementation.
+     * @param proxyThis The proxy.
+     * @param arrayImpl The shadow array.
+     *
+     * @internal
+     */
+    static assignProxyToArrayImpl(proxyThis, arrayImpl) {
+        this.#proxyToArrayImpl.set(proxyThis, arrayImpl);
+    }
+    constructor() {
+        // do nothing
+    }
+    // ProxyHandler
+    apply(shadowTarget, thisArg, // a proxy
+    argArray) {
+        const methodName = ArrayPrototypeProxyHandler.#shadowToMethodName.get(shadowTarget);
+        const arrayImpl = ArrayPrototypeProxyHandler.#proxyToArrayImpl.get(thisArg);
+        // @ts-expect-error methodName is not a number, damn it
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
+        return arrayImpl[methodName](...argArray);
+    }
+}
+
+/**
+ * Utility to get a range of indexes for a given length.
+ *
+ * @internal
+ */
+function indexRange(length) {
+    const indexes = [];
+    for (let i = 0; i < length; i++) {
+        indexes.push(i);
+    }
+    return indexes;
+}
+
+/**
+ * A proxy handler for array.length, array[index].  The array prototype will be `ArrayPrototypeProxyHandler.proto`.
+ * @internal
+ */
+class ArrayElementsProxyHandler {
+    static #getIndex(p) {
+        if (typeof p === "string") {
+            const np = parseFloat(p);
+            if (np % 1 === 0 && np >= 0) {
+                return np;
+            }
+        }
+    }
+    #shadowToArrayImplMap = new WeakMap();
+    /**
+     * Tie a shadow array to the array implementation.
+     * @param shadowTarget
+     * @param arrayImpl
+     *
+     * @internal
+     */
+    assignShadowToArrayImpl(shadowTarget, arrayImpl) {
+        this.#shadowToArrayImplMap.set(shadowTarget, arrayImpl);
+    }
+    // ProxyHandler
+    defineProperty(shadowTarget, property, attributes) {
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        if (property === "length") {
+            arrayImpl.setLength((attributes.get === undefined
+                ? attributes.value
+                : attributes.get()));
+            return true;
+        }
+        const index = ArrayElementsProxyHandler.#getIndex(property);
+        if (typeof index === "number") {
+            arrayImpl.replaceAt(index, (attributes.get === undefined
+                ? attributes.value
+                : attributes.get()));
+            return true;
+        }
+        return false;
+    }
+    // ProxyHandler
+    deleteProperty(shadowTarget, p) {
+        return false;
+    }
+    // ProxyHandler
+    getOwnPropertyDescriptor(shadowTarget, p) {
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        if (p === "length") {
+            const value = arrayImpl.getLength();
+            return { value, writable: true, enumerable: false, configurable: false };
+        }
+        const np = ArrayElementsProxyHandler.#getIndex(p);
+        if (typeof np === "number" && np < arrayImpl.getLength()) {
+            const value = arrayImpl.at(np);
+            return { value, writable: true, enumerable: true, configurable: true };
+        }
+        return Reflect.getOwnPropertyDescriptor(shadowTarget, p);
+    }
+    // ProxyHandler
+    get(shadowTarget, p, receiver) {
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        if (p === "length") {
+            const value = arrayImpl.getLength();
+            /* arrayImpl should've updated shadowTarget.length
+            shadowTarget.length = value;
+            */
+            return value;
+        }
+        const np = ArrayElementsProxyHandler.#getIndex(p);
+        if (typeof np === "number" && np < arrayImpl.getLength()) {
+            const value = arrayImpl.at(np);
+            /* arrayImpl should've updated shadowTarget[np]
+            shadowTarget[np] = value;
+            */
+            return value;
+        }
+        return Reflect.get(shadowTarget, p, receiver);
+    }
+    // ProxyHandler
+    has(shadowTarget, p) {
+        if (p === "length")
+            return true;
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        const np = ArrayElementsProxyHandler.#getIndex(p);
+        if (typeof np === "number" && np < arrayImpl.getLength())
+            return true;
+        return Reflect.has(shadowTarget, p);
+    }
+    // ProxyHandler
+    ownKeys(shadowTarget) {
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        const keys = indexRange(arrayImpl.getLength()).map(String);
+        keys.push("length");
+        // only length is not configurable, and the array is extensible
+        // so we don't need to update the shadow target specifically
+        // if someone makes innerElements non-extensible, this will cause problems
+        return keys;
+    }
+    // ProxyHandler
+    preventExtensions(shadowTarget) {
+        return false;
+    }
+    // ProxyHandler
+    set(shadowTarget, p, newValue, receiver) {
+        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
+        if (p === "length") {
+            arrayImpl.setLength(newValue);
+            return true;
+        }
+        const np = ArrayElementsProxyHandler.#getIndex(p);
+        if (typeof np === "number") {
+            arrayImpl.replaceAt(np, newValue);
+            return true;
+        }
+        return false;
+    }
+    // ProxyHandler
+    setPrototypeOf(shadowTarget, v) {
+        return false;
+    }
+}
+
+/**
+ * This is a helper for implementing methods of an array, so the proxy can report the correct results.
+ *
+ * Subclass methods you must implement:
+ *
+ * - static createProxy (returns new ShadowArrayImpl(innerElements).proxy)
+ * - [BUILD_ARRAY_WRAPPER]
+ * - [CONVERT_OUTER_TO_INNER]
+ *
+ * Your constructor should be protected, not public.
+ */
+class ShadowArrayImpl {
+    static #arrayElementsHandler = new ArrayElementsProxyHandler();
+    /**
+     * @param innerElements {InnerTypeElement<OuterType>[]} the elements implementing the native type
+     *
+     * @returns {OuterType[]} the proxy defining the wrapped type array.
+     *
+     * @remarks `return new ShadowArrayImplSubclass(innerElements).proxy;`
+     */
+    static createProxy(innerElements) {
+        throw new Error("override this method");
+    }
+    /** Our proxy to implement the array. */
+    proxy;
+    /** The _actual_ values we're reflecting.  This is a live pointer to the array, not a slice. */
+    #innerElements;
+    /** Convenience function to avoid binding over and over again. */
+    #convertOuterTypeToInner = (outerType) => this[CONVERT_OUTER_TO_INNER](outerType);
+    /** The shadow target. */
+    #shadow;
+    constructor(innerElements) {
+        /* You should have come here via ShadowArrayImpl::createProxy, which you should have overridden. */
+        this.#innerElements = innerElements;
+        this.#shadow = []; // necessary for Array.isArray()
+        Reflect.defineProperty(this.#shadow, "length", {
+            configurable: false,
+            enumerable: false,
+        });
+        Reflect.setPrototypeOf(this.#shadow, ArrayPrototypeProxyHandler.proto);
+        this.proxy = new Proxy(this.#shadow, ShadowArrayImpl.#arrayElementsHandler);
+        ShadowArrayImpl.#arrayElementsHandler.assignShadowToArrayImpl(this.#shadow, this);
+        ArrayPrototypeProxyHandler.assignProxyToArrayImpl(this.proxy, this);
+    }
+    /** proxy access to get length() */
+    getLength() {
+        // proxy invariant technically only applies for NWNC descriptors, but in our implementation we're not likely to care
+        return this.#innerElements.length;
+    }
+    /** proxy access to set length() */
+    setLength(newLength) {
+        this.#innerElements.length = newLength;
+    }
+    /** proxy prototype helper to set [index] */
+    replaceAt(index, value) {
+        this.#innerElements[index] = this.#convertOuterTypeToInner(value);
+    }
+    // OuterType[]
+    at(index) {
+        const innerElement = this.#innerElements.at(index);
+        // proxy invariant technically only applies for NWNC descriptors, but in our implementation we're not likely to care
+        return innerElement?.[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    *[Symbol.iterator]() {
+        for (const innerValue of this.#innerElements)
+            yield innerValue[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    get [Symbol.unscopables]() {
+        throw new Error("not yet implemented");
+    }
+    // OuterType[]
+    pop() {
+        return this.#innerElements.pop()?.[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    push(...outerItems) {
+        const innerItems = outerItems.map(this.#convertOuterTypeToInner);
+        return this.#innerElements.push(...innerItems);
+    }
+    // OuterType[]
+    concat(...items) {
+        const newOuterItems = items.flatMap((item) => item.slice());
+        return this[BUILD_ARRAY_WRAPPER](...this.#innerElements, ...newOuterItems.map(this.#convertOuterTypeToInner));
+    }
+    // OuterType[]
+    join(separator) {
+        return this.#innerElements
+            .map((element) => element[GET_OUTER_TYPE]())
+            .join(separator);
+    }
+    // OuterType[]
+    reverse() {
+        this.#innerElements.reverse();
+        return this.proxy;
+    }
+    // OuterType[]
+    shift() {
+        return this.#innerElements.shift()?.[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    slice(start, end) {
+        return this[BUILD_ARRAY_WRAPPER](...this.#innerElements.slice(start, end));
+    }
+    // OuterType[]
+    sort(compareFn) {
+        const outerElements = this.#innerElements.map((element) => element[GET_OUTER_TYPE]());
+        const sortOrder = indexRange(outerElements.length);
+        if (compareFn) {
+            sortOrder.sort((a, b) => compareFn(outerElements[a], outerElements[b]));
+        }
+        else {
+            const stringifiedOuter = outerElements.map(String);
+            sortOrder.sort((a, b) => stringifiedOuter[a].localeCompare(stringifiedOuter[b]));
+        }
+        const innerSlice = this.#innerElements.slice();
+        for (let i = 0; i < this.#innerElements.length; i++) {
+            this.#innerElements[i] = innerSlice[sortOrder[i]];
+        }
+        return this.proxy;
+    }
+    // OuterType[]
+    splice(start, deleteCount, ...outerItems) {
+        const newInnerItems = outerItems.map(this.#convertOuterTypeToInner);
+        const extractedInnerItems = this.#innerElements.splice(start, deleteCount ?? 0, ...newInnerItems);
+        return this[BUILD_ARRAY_WRAPPER](...extractedInnerItems);
+    }
+    // OuterType[]
+    unshift(...outerItems) {
+        const innerItems = outerItems.map(this.#convertOuterTypeToInner);
+        return this.#innerElements.unshift(...innerItems);
+    }
+    // OuterType[]
+    indexOf(searchElement, fromIndex) {
+        return this.#innerElements.findIndex(this.#innerFinder.bind(this, searchElement), fromIndex);
+    }
+    #innerFinder(searchElement, inner) {
+        return inner[GET_OUTER_TYPE]() === searchElement;
+    }
+    // OuterType[]
+    lastIndexOf(searchElement, fromIndex) {
+        return this.#innerElements.findLastIndex(this.#innerFinder.bind(this, searchElement), fromIndex);
+    }
+    // OuterType[]
+    every(predicate, thisArg) {
+        return this.#innerElements.every(this.#innerPredicate.bind(this, predicate), thisArg);
+    }
+    #innerPredicate(predicate, innerElement, index) {
+        return predicate(innerElement[GET_OUTER_TYPE](), index, this.proxy);
+    }
+    // OuterType[]
+    some(predicate, thisArg) {
+        return this.#innerElements.some(this.#innerPredicate.bind(this, predicate), thisArg);
+    }
+    // OuterType[]
+    forEach(callbackfn, thisArg) {
+        this.#innerElements.forEach((innerValue, index) => callbackfn(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
+    }
+    // OuterType[]
+    map(callbackfn, thisArg) {
+        return this.#innerElements.map((innerValue, index) => callbackfn(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
+    }
+    // OuterType[]
+    filter(predicate, thisArg) {
+        const newElements = this.#innerElements.filter((innerValue, index) => predicate(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
+        return this[BUILD_ARRAY_WRAPPER](...newElements);
+    }
+    // OuterType[]
+    reduce(callbackfn) {
+        return this.#innerElements
+            .reduce(this.#reducer.bind(this, callbackfn))[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    reduceRight(callbackfn) {
+        return this.#innerElements
+            .reduceRight(this.#reducer.bind(this, callbackfn))[GET_OUTER_TYPE]();
+    }
+    #reducer(callbackfn, previousInner, currentInner, currentIndex) {
+        const previousOuter = previousInner[GET_OUTER_TYPE]();
+        const currentOuter = currentInner[GET_OUTER_TYPE]();
+        const newOuterType = callbackfn(previousOuter, currentOuter, currentIndex, this.proxy);
+        return this[CONVERT_OUTER_TO_INNER](newOuterType);
+    }
+    // OuterType[]
+    find(predicate, thisArg) {
+        return this.#innerElements
+            .find(this.#finder.bind(this, predicate), thisArg)?.[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    findIndex(predicate, thisArg) {
+        return this.#innerElements.findIndex(this.#finder.bind(this, predicate), thisArg);
+    }
+    #finder(outerPredicate, innerValue, index) {
+        return outerPredicate(innerValue[GET_OUTER_TYPE](), index, this.proxy);
+    }
+    // OuterType[]
+    fill(outerValue, start, end) {
+        const innerValue = this.#convertOuterTypeToInner(outerValue);
+        this.#innerElements.fill(innerValue, start, end);
+        return this.proxy;
+    }
+    // OuterType[]
+    copyWithin(target, start, end) {
+        this.#innerElements.copyWithin(target, start, end);
+        return this.proxy;
+    }
+    // OuterType[]
+    *entries() {
+        for (const [index, innerValue] of this.#innerElements.entries()) {
+            yield [index, innerValue[GET_OUTER_TYPE]()];
+        }
+    }
+    // OuterType[]
+    keys() {
+        return this.#innerElements.keys();
+    }
+    // OuterType[]
+    values() {
+        return this[Symbol.iterator]();
+    }
+    // OuterType[]
+    includes(searchElement, fromIndex) {
+        return this.indexOf(searchElement, fromIndex) !== -1;
+    }
+    // OuterType[]
+    flatMap(callback, thisArg) {
+        throw new Error("not yet implemented");
+    }
+    // OuterType[]
+    flat(depth) {
+        throw new Error("not yet implemented");
+    }
+    // OuterType[]
+    findLast(predicate, thisArg) {
+        return this.#innerElements
+            .findLast(this.#finder.bind(this, predicate), thisArg)?.[GET_OUTER_TYPE]();
+    }
+    // OuterType[]
+    findLastIndex(predicate, thisArg) {
+        return this.#innerElements.findLastIndex(this.#finder.bind(this, predicate), thisArg);
+    }
+    // OuterType[]
+    toReversed() {
+        return this.slice().reverse();
+    }
+    // OuterType[]
+    toSorted(compareFn) {
+        return this.slice().sort(compareFn);
+    }
+    // OuterType[]
+    toSpliced(start, deleteCount, ...outerItems) {
+        const newInnerItems = outerItems.map(this.#convertOuterTypeToInner);
+        const allInnerItems = this.#innerElements.toSpliced(start, deleteCount, ...newInnerItems);
+        return this[BUILD_ARRAY_WRAPPER](...allInnerItems);
+    }
+    // OuterType[]
+    with(index, outerValue) {
+        const innerValue = this[CONVERT_OUTER_TO_INNER](outerValue);
+        const innerArray = this.#innerElements.with(index, innerValue);
+        return this[BUILD_ARRAY_WRAPPER](...innerArray);
+    }
+}
+
+class StatementStructuresBase extends WriterStructuresBase {
+    /** @internal */
+    *[STRUCTURE_CHILDREN]() { }
+    [GET_OUTER_TYPE]() {
+        return this.writerFunction;
+    }
+    static [REPLACE_WRITER_WITH_STRING](value) {
+        if (typeof value === "function") {
+            const writer = new CodeBlockWriter();
+            value(writer);
+            return writer.toString();
+        }
+        return value;
+    }
+}
+
+class StatementWithTrivia extends StatementStructuresBase {
+    /** @internal */
+    static [COPY_FIELDS](source, target) {
+        if (Array.isArray(source.leadingTrivia)) {
+            target.leadingTrivia.push(...source.leadingTrivia);
+        }
+        else if (source.leadingTrivia !== undefined) {
+            target.leadingTrivia.push(source.leadingTrivia);
+        }
+        if (Array.isArray(source.trailingTrivia)) {
+            target.trailingTrivia.push(...source.trailingTrivia);
+        }
+        else if (source.trailingTrivia !== undefined) {
+            target.trailingTrivia.push(source.trailingTrivia);
+        }
+    }
+    static [WRITE_STATEMENTS_SEQUENCE](keyword, writeExpressions, useBlock, statements, trailingSemi, writer) {
+        writer.write(keyword);
+        writer.conditionalWrite(writeExpressions !== null || statements.length > 0, " ");
+        if (writeExpressions) {
+            this.#writeExpressionsSequence(...writeExpressions);
+        }
+        if (useBlock) {
+            writer.block(() => this.writeStatementsSequence(statements, writer));
+        }
+        else {
+            this.writeStatementsSequence(statements, writer);
+        }
+        writer.conditionalWrite(trailingSemi, ";");
+        writer.newLineIfLastNot();
+    }
+    static writeStatementsSequence(statements, writer) {
+        for (const statement of statements) {
+            if (isTSMorphStatementStructure(statement)) {
+                writer.write(printStructure(statement));
+            }
+            else {
+                statement.writerFunction(writer);
+            }
+        }
+    }
+    static #writeExpressionsSequence(expressions, delimiter) {
+        throw new Error("not yet implemented");
+    }
+    /** Leading comments or whitespace. */
+    leadingTrivia = [];
+    /** Trailing comments or whitespace. */
+    trailingTrivia = [];
+    /** @internal */
+    [WRITER_FUNCTION_KEY](writer) {
+        this.#writeTrivia(true, writer);
+        this[WRITE_BETWEEN_TRIVIA](writer);
+        this.#writeTrivia(false, writer);
+    }
+    #writeTrivia(isLeading, writer) {
+        const iterator = isLeading ? this.leadingTrivia : this.trailingTrivia;
+        for (const trivia of iterator) {
+            if (typeof trivia === "function")
+                trivia(writer);
+            else
+                writer.writeLine(trivia);
+        }
+    }
+}
+
+/**
+ * @example `{\n  // other statements\n}`
+ */
+class BlockStatementImpl extends StatementWithTrivia {
+    static clone(source) {
+        const target = new BlockStatementImpl();
+        this[COPY_FIELDS](source, target);
+        return target;
+    }
+    static [COPY_FIELDS](source, target) {
+        super[COPY_FIELDS](source, target);
+        target.statementsSequence.push(...StatementStructureClassesMap.cloneArray(source.statementsSequence));
+    }
+    kind = StatementStructureKind.Block;
+    statementsSequence = [];
+    [WRITE_BETWEEN_TRIVIA](writer) {
+        writer.block(() => {
+            StatementWithTrivia.writeStatementsSequence(this.statementsSequence, writer);
+        });
+    }
+}
+StatementStructureClassesMap.set(StatementStructureKind.Block, BlockStatementImpl);
+
+var KeywordStatementEnum;
+(function (KeywordStatementEnum) {
+    KeywordStatementEnum["Break"] = "break";
+    KeywordStatementEnum["Continue"] = "continue";
+    KeywordStatementEnum["Debugger"] = "debugger";
+    KeywordStatementEnum["Empty"] = "";
+})(KeywordStatementEnum || (KeywordStatementEnum = {}));
+/**
+ * @example `break;`
+ */
+class KeywordStatementImpl extends StatementWithTrivia {
+    static clone(source) {
+        const target = new KeywordStatementImpl(source.keyword);
+        this[COPY_FIELDS](source, target);
+        return target;
+    }
+    kind = StatementStructureKind.Keyword;
+    keyword;
+    label;
+    constructor(keyword, label) {
+        super();
+        this.keyword = keyword;
+        this.label = label;
+    }
+    [WRITE_BETWEEN_TRIVIA](writer) {
+        writer.writeLine(this.keyword + (this.label ? " " + this.label : "") + ";");
+    }
+}
+StatementStructureClassesMap.set(StatementStructureKind.Block, KeywordStatementImpl);
+
+/** For unparsed strings the user provides.  You should never need to construct these manually.  */
+class UnknownStringStatementImpl extends StatementStructuresBase {
+    static clone(other) {
+        return new UnknownStringStatementImpl(other.statement);
+    }
+    statement;
+    kind = StatementStructureKind.UnknownString;
+    constructor(statement) {
+        super();
+        this.statement = statement;
+    }
+    [WRITER_FUNCTION_KEY](writer) {
+        writer.write(this.statement);
+    }
+    [GET_OUTER_TYPE]() {
+        return this.statement;
+    }
+}
+StatementStructureClassesMap.set(StatementStructureKind.UnknownString, UnknownStringStatementImpl);
+
+function convertStatementNode(statementNode, structureImplToNodeMap, tsMorphStatementResolver) {
+    if (Node.isClassDeclaration(statementNode) ||
+        Node.isEnumDeclaration(statementNode) ||
+        Node.isExportAssignment(statementNode) ||
+        Node.isExportDeclaration(statementNode) ||
+        Node.isFunctionDeclaration(statementNode) ||
+        Node.isImportDeclaration(statementNode) ||
+        Node.isInterfaceDeclaration(statementNode) ||
+        Node.isModuleDeclaration(statementNode) ||
+        Node.isTypeAliasDeclaration(statementNode) ||
+        Node.isVariableDeclaration(statementNode)) {
+        const descendantData = tsMorphStatementResolver(statementNode);
+        const structure = descendantData.fill();
+        for (const [descendantStructure, descendantNode,] of descendantData.augmentedStructureToNodeMap.entries()) {
+            structureImplToNodeMap.set(descendantStructure, descendantNode);
+        }
+        return structure;
+    }
+    const recursionCallback = (statementNode) => convertStatementNode(statementNode, structureImplToNodeMap, tsMorphStatementResolver);
+    let structure;
+    if (Node.isBlock(statementNode)) {
+        structure = new BlockStatementImpl();
+        const childNodes = statementNode.getStatementsWithComments();
+        structure.statementsSequence.push(...childNodes.map(recursionCallback));
+    }
+    else if (Node.isBreakStatement(statementNode)) {
+        const label = statementNode.getLabel()?.getText();
+        structure = new KeywordStatementImpl(KeywordStatementEnum.Break, label);
+    }
+    else if (Node.isContinueStatement(statementNode)) {
+        const label = statementNode.getLabel()?.getText();
+        structure = new KeywordStatementImpl(KeywordStatementEnum.Continue, label);
+    }
+    else if (Node.isDebuggerStatement(statementNode)) {
+        structure = new KeywordStatementImpl(KeywordStatementEnum.Debugger);
+    }
+    else if (Node.isEmptyStatement(statementNode)) {
+        structure = new KeywordStatementImpl(KeywordStatementEnum.Empty);
+    }
+    else {
+        structure = new UnknownStringStatementImpl(statementNode.getFullText());
+    }
+    if (structure.kind !== StatementStructureKind.UnknownString)
+        ;
+    structureImplToNodeMap.set(structure, statementNode);
+    return structure;
 }
 
 // This file is generated.  Do not edit.  See ../../build/structureToSyntax.ts instead.
@@ -713,11 +1470,13 @@ _a$3 = BaseStructureAndNodeData;
 class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
     augmentedStructureToNodeMap;
     #unresolvedStatementIndices = new Map();
-    #statementResolver;
-    constructor(nodeWithStructures, statementResolver) {
+    #tsMorphStatementResolver;
+    constructor(nodeWithStructures) {
         super(nodeWithStructures);
         this.augmentedStructureToNodeMap = this.structureToNodeMap;
-        this.#statementResolver = statementResolver;
+        this.#tsMorphStatementResolver = (statement) => {
+            return new AugmentedStructureAndNodeData(statement);
+        };
     }
     fill() {
         return super.fill();
@@ -752,7 +1511,7 @@ class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
             const statementNodes = statementedNode.getStatements();
             for (const index of unresolvedIndices) {
                 const statementNode = statementNodes[index];
-                const resolvedStatement = this.#statementResolver(statementNode);
+                const resolvedStatement = convertStatementNode(statementNode, this.augmentedStructureToNodeMap, this.#tsMorphStatementResolver);
                 if (resolvedStatement) {
                     statementsSequence[index] = resolvedStatement;
                 }
@@ -769,8 +1528,8 @@ class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
  * @returns a map of structures to their original nodes.
  * @internal
  */
-function structureImplToNodeMap(nodeWithStructures, statementResolver) {
-    const data = new AugmentedStructureAndNodeData(nodeWithStructures, statementResolver);
+function structureImplToNodeMap(nodeWithStructures) {
+    const data = new AugmentedStructureAndNodeData(nodeWithStructures);
     const rootStructure = data.fill();
     return {
         map: data.augmentedStructureToNodeMap,
@@ -901,12 +1660,6 @@ function runConversion(typeNode, consoleTrap, subStructureResolver, converter, c
         callback(typeStructure);
 }
 
-const COPY_FIELDS = Symbol("copy fields");
-const REPLACE_WRITER_WITH_STRING = Symbol("replaceWriterWithString");
-const STRUCTURE_CHILDREN = Symbol("otherwise unreachable structure and type-structure children");
-const WRITE_BETWEEN_TRIVIA = Symbol("write contents between trivia");
-const WRITE_STATEMENTS_SEQUENCE = Symbol("write statements sequence");
-
 class TypeStructureClassesMapClass extends Map {
     clone(structure) {
         return this.get(structure.kind).clone(structure);
@@ -916,527 +1669,6 @@ class TypeStructureClassesMapClass extends Map {
     }
 }
 const TypeStructureClassesMap = new TypeStructureClassesMapClass();
-
-const WRITER_FUNCTION_KEY = Symbol("writerFunction");
-const DEREGISTER_WRITER = Symbol("deregister writerFunction");
-class WriterStructuresBase {
-    static #writerToStructureMap = new WeakMap();
-    static getWriterStructureForCallback(writer) {
-        return WriterStructuresBase.#writerToStructureMap.get(writer);
-    }
-    writerFunction = (writer) => {
-        this[WRITER_FUNCTION_KEY](writer);
-    };
-    constructor() {
-        WriterStructuresBase.#writerToStructureMap.set(this.writerFunction, this);
-    }
-    /** @internal */
-    [DEREGISTER_WRITER]() {
-        WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
-    }
-    /**
-     * Write a start token, invoke a block, and write the end token, in that order.
-     * @param writer - the code block writer.
-     * @param startToken - the start token.
-     * @param endToken - the end token.
-     * @param newLine - true if we should call `.newLine()` after the start and before the end.
-     * @param indent - true if we should indent the block statements.
-     * @param block - the callback to execute for the block statements.
-     *
-     * @see {@link https://github.com/dsherret/code-block-writer/issues/44}
-     */
-    static pairedWrite(writer, startToken, endToken, newLine, indent, block) {
-        writer.write(startToken);
-        if (newLine)
-            writer.newLine();
-        if (indent)
-            writer.indent(block);
-        else
-            block();
-        if (newLine)
-            writer.newLine();
-        writer.write(endToken);
-    }
-}
-
-const BUILD_ARRAY_WRAPPER = Symbol("build new array");
-const GET_OUTER_TYPE = Symbol("get outer type");
-const CONVERT_OUTER_TO_INNER = Symbol("convert outer type to inner type");
-
-/**
- * This is a minimalist ProxyHandler for methods of Array.prototype.
- * @see {@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy/Proxy#handler_functions}
- *
- * @internal
- */
-class ArrayPrototypeProxyHandler {
-    static #shadowToMethodName = new WeakMap();
-    static #proxyToArrayImpl = new WeakMap();
-    /** The prototype to use for shadow targets. */
-    static proto = [];
-    static {
-        const handler = new ArrayPrototypeProxyHandler();
-        for (const key of Reflect.ownKeys(Array.prototype)) {
-            if (key === "length")
-                continue;
-            const shadow = function () {
-                // do nothing
-            };
-            const proxy = new Proxy(shadow, handler);
-            const desc = {
-                configurable: false,
-                enumerable: true,
-                writable: false,
-                value: proxy,
-            };
-            Reflect.defineProperty(this.proto, key, desc);
-            this.#shadowToMethodName.set(shadow, key);
-        }
-        // length get/set support
-        {
-            const shadowGetter = function () {
-                // do nothing
-            };
-            const proxyGetter = new Proxy(shadowGetter, handler);
-            this.#shadowToMethodName.set(shadowGetter, "getLength");
-            const shadowSetter = function () {
-                // do nothing
-            };
-            const proxySetter = new Proxy(shadowSetter, handler);
-            this.#shadowToMethodName.set(shadowSetter, "setLength");
-            const desc = {
-                configurable: false,
-                enumerable: false,
-                get: proxyGetter,
-                set: proxySetter,
-            };
-            Reflect.defineProperty(this.proto, "length", desc);
-        }
-    }
-    /**
-     * Tie a proxy to its shadow array implementation.
-     * @param proxyThis The proxy.
-     * @param arrayImpl The shadow array.
-     *
-     * @internal
-     */
-    static assignProxyToArrayImpl(proxyThis, arrayImpl) {
-        this.#proxyToArrayImpl.set(proxyThis, arrayImpl);
-    }
-    constructor() {
-        // do nothing
-    }
-    // ProxyHandler
-    apply(shadowTarget, thisArg, // a proxy
-    argArray) {
-        const methodName = ArrayPrototypeProxyHandler.#shadowToMethodName.get(shadowTarget);
-        const arrayImpl = ArrayPrototypeProxyHandler.#proxyToArrayImpl.get(thisArg);
-        // @ts-expect-error methodName is not a number, damn it
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-call
-        return arrayImpl[methodName](...argArray);
-    }
-}
-
-/**
- * Utility to get a range of indexes for a given length.
- *
- * @internal
- */
-function indexRange(length) {
-    const indexes = [];
-    for (let i = 0; i < length; i++) {
-        indexes.push(i);
-    }
-    return indexes;
-}
-
-/**
- * A proxy handler for array.length, array[index].  The array prototype will be `ArrayPrototypeProxyHandler.proto`.
- * @internal
- */
-class ArrayElementsProxyHandler {
-    static #getIndex(p) {
-        if (typeof p === "string") {
-            const np = parseFloat(p);
-            if (np % 1 === 0 && np >= 0) {
-                return np;
-            }
-        }
-    }
-    #shadowToArrayImplMap = new WeakMap();
-    /**
-     * Tie a shadow array to the array implementation.
-     * @param shadowTarget
-     * @param arrayImpl
-     *
-     * @internal
-     */
-    assignShadowToArrayImpl(shadowTarget, arrayImpl) {
-        this.#shadowToArrayImplMap.set(shadowTarget, arrayImpl);
-    }
-    // ProxyHandler
-    defineProperty(shadowTarget, property, attributes) {
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        if (property === "length") {
-            arrayImpl.setLength((attributes.get === undefined
-                ? attributes.value
-                : attributes.get()));
-            return true;
-        }
-        const index = ArrayElementsProxyHandler.#getIndex(property);
-        if (typeof index === "number") {
-            arrayImpl.replaceAt(index, (attributes.get === undefined
-                ? attributes.value
-                : attributes.get()));
-            return true;
-        }
-        return false;
-    }
-    // ProxyHandler
-    deleteProperty(shadowTarget, p) {
-        return false;
-    }
-    // ProxyHandler
-    getOwnPropertyDescriptor(shadowTarget, p) {
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        if (p === "length") {
-            const value = arrayImpl.getLength();
-            return { value, writable: true, enumerable: false, configurable: false };
-        }
-        const np = ArrayElementsProxyHandler.#getIndex(p);
-        if (typeof np === "number" && np < arrayImpl.getLength()) {
-            const value = arrayImpl.at(np);
-            return { value, writable: true, enumerable: true, configurable: true };
-        }
-        return Reflect.getOwnPropertyDescriptor(shadowTarget, p);
-    }
-    // ProxyHandler
-    get(shadowTarget, p, receiver) {
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        if (p === "length") {
-            const value = arrayImpl.getLength();
-            /* arrayImpl should've updated shadowTarget.length
-            shadowTarget.length = value;
-            */
-            return value;
-        }
-        const np = ArrayElementsProxyHandler.#getIndex(p);
-        if (typeof np === "number" && np < arrayImpl.getLength()) {
-            const value = arrayImpl.at(np);
-            /* arrayImpl should've updated shadowTarget[np]
-            shadowTarget[np] = value;
-            */
-            return value;
-        }
-        return Reflect.get(shadowTarget, p, receiver);
-    }
-    // ProxyHandler
-    has(shadowTarget, p) {
-        if (p === "length")
-            return true;
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        const np = ArrayElementsProxyHandler.#getIndex(p);
-        if (typeof np === "number" && np < arrayImpl.getLength())
-            return true;
-        return Reflect.has(shadowTarget, p);
-    }
-    // ProxyHandler
-    ownKeys(shadowTarget) {
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        const keys = indexRange(arrayImpl.getLength()).map(String);
-        keys.push("length");
-        // only length is not configurable, and the array is extensible
-        // so we don't need to update the shadow target specifically
-        // if someone makes innerElements non-extensible, this will cause problems
-        return keys;
-    }
-    // ProxyHandler
-    preventExtensions(shadowTarget) {
-        return false;
-    }
-    // ProxyHandler
-    set(shadowTarget, p, newValue, receiver) {
-        const arrayImpl = this.#shadowToArrayImplMap.get(shadowTarget);
-        if (p === "length") {
-            arrayImpl.setLength(newValue);
-            return true;
-        }
-        const np = ArrayElementsProxyHandler.#getIndex(p);
-        if (typeof np === "number") {
-            arrayImpl.replaceAt(np, newValue);
-            return true;
-        }
-        return false;
-    }
-    // ProxyHandler
-    setPrototypeOf(shadowTarget, v) {
-        return false;
-    }
-}
-
-/**
- * This is a helper for implementing methods of an array, so the proxy can report the correct results.
- *
- * Subclass methods you must implement:
- *
- * - static createProxy (returns new ShadowArrayImpl(innerElements).proxy)
- * - [BUILD_ARRAY_WRAPPER]
- * - [CONVERT_OUTER_TO_INNER]
- *
- * Your constructor should be protected, not public.
- */
-class ShadowArrayImpl {
-    static #arrayElementsHandler = new ArrayElementsProxyHandler();
-    /**
-     * @param innerElements {InnerTypeElement<OuterType>[]} the elements implementing the native type
-     *
-     * @returns {OuterType[]} the proxy defining the wrapped type array.
-     *
-     * @remarks `return new ShadowArrayImplSubclass(innerElements).proxy;`
-     */
-    static createProxy(innerElements) {
-        throw new Error("override this method");
-    }
-    /** Our proxy to implement the array. */
-    proxy;
-    /** The _actual_ values we're reflecting.  This is a live pointer to the array, not a slice. */
-    #innerElements;
-    /** Convenience function to avoid binding over and over again. */
-    #convertOuterTypeToInner = (outerType) => this[CONVERT_OUTER_TO_INNER](outerType);
-    /** The shadow target. */
-    #shadow;
-    constructor(innerElements) {
-        /* You should have come here via ShadowArrayImpl::createProxy, which you should have overridden. */
-        this.#innerElements = innerElements;
-        this.#shadow = []; // necessary for Array.isArray()
-        Reflect.defineProperty(this.#shadow, "length", {
-            configurable: false,
-            enumerable: false,
-        });
-        Reflect.setPrototypeOf(this.#shadow, ArrayPrototypeProxyHandler.proto);
-        this.proxy = new Proxy(this.#shadow, ShadowArrayImpl.#arrayElementsHandler);
-        ShadowArrayImpl.#arrayElementsHandler.assignShadowToArrayImpl(this.#shadow, this);
-        ArrayPrototypeProxyHandler.assignProxyToArrayImpl(this.proxy, this);
-    }
-    /** proxy access to get length() */
-    getLength() {
-        // proxy invariant technically only applies for NWNC descriptors, but in our implementation we're not likely to care
-        return this.#innerElements.length;
-    }
-    /** proxy access to set length() */
-    setLength(newLength) {
-        this.#innerElements.length = newLength;
-    }
-    /** proxy prototype helper to set [index] */
-    replaceAt(index, value) {
-        this.#innerElements[index] = this.#convertOuterTypeToInner(value);
-    }
-    // OuterType[]
-    at(index) {
-        const innerElement = this.#innerElements.at(index);
-        // proxy invariant technically only applies for NWNC descriptors, but in our implementation we're not likely to care
-        return innerElement?.[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    *[Symbol.iterator]() {
-        for (const innerValue of this.#innerElements)
-            yield innerValue[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    get [Symbol.unscopables]() {
-        throw new Error("not yet implemented");
-    }
-    // OuterType[]
-    pop() {
-        return this.#innerElements.pop()?.[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    push(...outerItems) {
-        const innerItems = outerItems.map(this.#convertOuterTypeToInner);
-        return this.#innerElements.push(...innerItems);
-    }
-    // OuterType[]
-    concat(...items) {
-        const newOuterItems = items.flatMap((item) => item.slice());
-        return this[BUILD_ARRAY_WRAPPER](...this.#innerElements, ...newOuterItems.map(this.#convertOuterTypeToInner));
-    }
-    // OuterType[]
-    join(separator) {
-        return this.#innerElements
-            .map((element) => element[GET_OUTER_TYPE]())
-            .join(separator);
-    }
-    // OuterType[]
-    reverse() {
-        this.#innerElements.reverse();
-        return this.proxy;
-    }
-    // OuterType[]
-    shift() {
-        return this.#innerElements.shift()?.[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    slice(start, end) {
-        return this[BUILD_ARRAY_WRAPPER](...this.#innerElements.slice(start, end));
-    }
-    // OuterType[]
-    sort(compareFn) {
-        const outerElements = this.#innerElements.map((element) => element[GET_OUTER_TYPE]());
-        const sortOrder = indexRange(outerElements.length);
-        if (compareFn) {
-            sortOrder.sort((a, b) => compareFn(outerElements[a], outerElements[b]));
-        }
-        else {
-            const stringifiedOuter = outerElements.map(String);
-            sortOrder.sort((a, b) => stringifiedOuter[a].localeCompare(stringifiedOuter[b]));
-        }
-        const innerSlice = this.#innerElements.slice();
-        for (let i = 0; i < this.#innerElements.length; i++) {
-            this.#innerElements[i] = innerSlice[sortOrder[i]];
-        }
-        return this.proxy;
-    }
-    // OuterType[]
-    splice(start, deleteCount, ...outerItems) {
-        const newInnerItems = outerItems.map(this.#convertOuterTypeToInner);
-        const extractedInnerItems = this.#innerElements.splice(start, deleteCount ?? 0, ...newInnerItems);
-        return this[BUILD_ARRAY_WRAPPER](...extractedInnerItems);
-    }
-    // OuterType[]
-    unshift(...outerItems) {
-        const innerItems = outerItems.map(this.#convertOuterTypeToInner);
-        return this.#innerElements.unshift(...innerItems);
-    }
-    // OuterType[]
-    indexOf(searchElement, fromIndex) {
-        return this.#innerElements.findIndex(this.#innerFinder.bind(this, searchElement), fromIndex);
-    }
-    #innerFinder(searchElement, inner) {
-        return inner[GET_OUTER_TYPE]() === searchElement;
-    }
-    // OuterType[]
-    lastIndexOf(searchElement, fromIndex) {
-        return this.#innerElements.findLastIndex(this.#innerFinder.bind(this, searchElement), fromIndex);
-    }
-    // OuterType[]
-    every(predicate, thisArg) {
-        return this.#innerElements.every(this.#innerPredicate.bind(this, predicate), thisArg);
-    }
-    #innerPredicate(predicate, innerElement, index) {
-        return predicate(innerElement[GET_OUTER_TYPE](), index, this.proxy);
-    }
-    // OuterType[]
-    some(predicate, thisArg) {
-        return this.#innerElements.some(this.#innerPredicate.bind(this, predicate), thisArg);
-    }
-    // OuterType[]
-    forEach(callbackfn, thisArg) {
-        this.#innerElements.forEach((innerValue, index) => callbackfn(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
-    }
-    // OuterType[]
-    map(callbackfn, thisArg) {
-        return this.#innerElements.map((innerValue, index) => callbackfn(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
-    }
-    // OuterType[]
-    filter(predicate, thisArg) {
-        const newElements = this.#innerElements.filter((innerValue, index) => predicate(innerValue[GET_OUTER_TYPE](), index, this.proxy), thisArg);
-        return this[BUILD_ARRAY_WRAPPER](...newElements);
-    }
-    // OuterType[]
-    reduce(callbackfn) {
-        return this.#innerElements
-            .reduce(this.#reducer.bind(this, callbackfn))[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    reduceRight(callbackfn) {
-        return this.#innerElements
-            .reduceRight(this.#reducer.bind(this, callbackfn))[GET_OUTER_TYPE]();
-    }
-    #reducer(callbackfn, previousInner, currentInner, currentIndex) {
-        const previousOuter = previousInner[GET_OUTER_TYPE]();
-        const currentOuter = currentInner[GET_OUTER_TYPE]();
-        const newOuterType = callbackfn(previousOuter, currentOuter, currentIndex, this.proxy);
-        return this[CONVERT_OUTER_TO_INNER](newOuterType);
-    }
-    // OuterType[]
-    find(predicate, thisArg) {
-        return this.#innerElements
-            .find(this.#finder.bind(this, predicate), thisArg)?.[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    findIndex(predicate, thisArg) {
-        return this.#innerElements.findIndex(this.#finder.bind(this, predicate), thisArg);
-    }
-    #finder(outerPredicate, innerValue, index) {
-        return outerPredicate(innerValue[GET_OUTER_TYPE](), index, this.proxy);
-    }
-    // OuterType[]
-    fill(outerValue, start, end) {
-        const innerValue = this.#convertOuterTypeToInner(outerValue);
-        this.#innerElements.fill(innerValue, start, end);
-        return this.proxy;
-    }
-    // OuterType[]
-    copyWithin(target, start, end) {
-        this.#innerElements.copyWithin(target, start, end);
-        return this.proxy;
-    }
-    // OuterType[]
-    *entries() {
-        for (const [index, innerValue] of this.#innerElements.entries()) {
-            yield [index, innerValue[GET_OUTER_TYPE]()];
-        }
-    }
-    // OuterType[]
-    keys() {
-        return this.#innerElements.keys();
-    }
-    // OuterType[]
-    values() {
-        return this[Symbol.iterator]();
-    }
-    // OuterType[]
-    includes(searchElement, fromIndex) {
-        return this.indexOf(searchElement, fromIndex) !== -1;
-    }
-    // OuterType[]
-    flatMap(callback, thisArg) {
-        throw new Error("not yet implemented");
-    }
-    // OuterType[]
-    flat(depth) {
-        throw new Error("not yet implemented");
-    }
-    // OuterType[]
-    findLast(predicate, thisArg) {
-        return this.#innerElements
-            .findLast(this.#finder.bind(this, predicate), thisArg)?.[GET_OUTER_TYPE]();
-    }
-    // OuterType[]
-    findLastIndex(predicate, thisArg) {
-        return this.#innerElements.findLastIndex(this.#finder.bind(this, predicate), thisArg);
-    }
-    // OuterType[]
-    toReversed() {
-        return this.slice().reverse();
-    }
-    // OuterType[]
-    toSorted(compareFn) {
-        return this.slice().sort(compareFn);
-    }
-    // OuterType[]
-    toSpliced(start, deleteCount, ...outerItems) {
-        const newInnerItems = outerItems.map(this.#convertOuterTypeToInner);
-        const allInnerItems = this.#innerElements.toSpliced(start, deleteCount, ...newInnerItems);
-        return this[BUILD_ARRAY_WRAPPER](...allInnerItems);
-    }
-    // OuterType[]
-    with(index, outerValue) {
-        const innerValue = this[CONVERT_OUTER_TO_INNER](outerValue);
-        const innerArray = this.#innerElements.with(index, innerValue);
-        return this[BUILD_ARRAY_WRAPPER](...innerArray);
-    }
-}
 
 class TypeStructuresBase extends WriterStructuresBase {
     /** @internal */
@@ -3182,15 +3414,12 @@ function reportConversionFailure(prefixMessage, failingNode, failingTypeNode, co
 }
 
 // #region preamble
-function VoidStatementResolver(statement) {
-    return undefined;
-}
 function getAugmentedStructure(rootNode, userConsole, assertNoFailures, kind) {
     if (kind !== undefined &&
         StructureKindToSyntaxKindMap.get(kind) !== rootNode.getKind()) {
         throw new Error("Root node kind does not match!");
     }
-    const { map, rootStructure } = structureImplToNodeMap(rootNode, VoidStatementResolver);
+    const { map, rootStructure } = structureImplToNodeMap(rootNode);
     assert(map.size > 0, "we should have some structures");
     const subFailures = [];
     const failures = buildTypesForStructures(map, userConsole, (nodeWithStructure) => {
@@ -3483,29 +3712,6 @@ function NameableNodeStructureMixin(baseClass, context) {
     return NameableNodeStructureMixin;
 }
 
-class StatementStructureClassesMapClass extends Map {
-    clone(structure) {
-        switch (structure.kind) {
-            case StructureKind.Class:
-            case StructureKind.Enum:
-            case StructureKind.ExportAssignment:
-            case StructureKind.ExportDeclaration:
-            case StructureKind.Function:
-            case StructureKind.ImportDeclaration:
-            case StructureKind.Interface:
-            case StructureKind.Module:
-            case StructureKind.TypeAlias:
-            case StructureKind.VariableStatement:
-                return StructureClassesMap.clone(structure);
-        }
-        return this.get(structure.kind).clone(structure);
-    }
-    cloneArray(structures) {
-        return structures.map((structure) => this.clone(structure));
-    }
-}
-const StatementStructureClassesMap = new StatementStructureClassesMapClass();
-
 class TypeStructureSequence extends ShadowArrayImpl {
     static createProxy(innerElements) {
         return new TypeStructureSequence(innerElements).proxy;
@@ -3676,42 +3882,6 @@ function ScopedNodeStructureMixin(baseClass, context) {
     return ScopedNodeStructureMixin;
 }
 
-class StatementStructuresBase extends WriterStructuresBase {
-    /** @internal */
-    *[STRUCTURE_CHILDREN]() { }
-    [GET_OUTER_TYPE]() {
-        return this.writerFunction;
-    }
-    static [REPLACE_WRITER_WITH_STRING](value) {
-        if (typeof value === "function") {
-            const writer = new CodeBlockWriter();
-            value(writer);
-            return writer.toString();
-        }
-        return value;
-    }
-}
-
-/** For unparsed strings the user provides.  You should never need to construct these manually.  */
-class UnknownStringStatementImpl extends StatementStructuresBase {
-    static clone(other) {
-        return new UnknownStringStatementImpl(other.statement);
-    }
-    statement;
-    kind = StatementStructureKind.UnknownString;
-    constructor(statement) {
-        super();
-        this.statement = statement;
-    }
-    [WRITER_FUNCTION_KEY](writer) {
-        writer.write(this.statement);
-    }
-    [GET_OUTER_TYPE]() {
-        return this.statement;
-    }
-}
-StatementStructureClassesMap.set(StatementStructureKind.UnknownString, UnknownStringStatementImpl);
-
 /**
  * For `WriterFunction` objects the user provides.  You should never need to construct these manually.
  * @deprecated
@@ -3770,7 +3940,8 @@ class StatementsSequence extends ShadowArrayImpl {
 
 function isStatementStructure(structure) {
     switch (structure.kind) {
-        case StatementStructureKind.Empty:
+        case StatementStructureKind.Block:
+        case StatementStructureKind.Keyword:
         case StatementStructureKind.UnknownString:
         case StatementStructureKind.UnknownWriter:
             return true;
@@ -5045,7 +5216,7 @@ class JSDocTagImpl extends JSDocTagStructureBase {
             value = "";
         }
         const match = JSDocTagImpl.#typeRE.exec(value.trim());
-        if (match) {
+        if (match && this.tagName !== "see") {
             try {
                 const typeStructure = parseLiteralType(match[1]);
                 this.setTypeAndDescription(typeStructure, match[2]);
@@ -5934,88 +6105,6 @@ class VariableStatementImpl extends VariableStatementStructureBase {
     }
 }
 StructureClassesMap.set(StructureKind.VariableStatement, VariableStatementImpl);
-
-class StatementWithTrivia extends StatementStructuresBase {
-    /** @internal */
-    static [COPY_FIELDS](source, target) {
-        if (Array.isArray(source.leadingTrivia)) {
-            target.leadingTrivia.push(...source.leadingTrivia);
-        }
-        else if (source.leadingTrivia !== undefined) {
-            target.leadingTrivia.push(source.leadingTrivia);
-        }
-        if (Array.isArray(source.trailingTrivia)) {
-            target.trailingTrivia.push(...source.trailingTrivia);
-        }
-        else if (source.trailingTrivia !== undefined) {
-            target.trailingTrivia.push(source.trailingTrivia);
-        }
-    }
-    static [WRITE_STATEMENTS_SEQUENCE](keyword, writeExpressions, useBlock, statements, trailingSemi, writer) {
-        writer.write(keyword);
-        writer.conditionalWrite(writeExpressions !== null || statements.length > 0, " ");
-        if (writeExpressions) {
-            this.#writeExpressionsSequence(...writeExpressions);
-        }
-        if (useBlock) {
-            writer.block(() => this.#writeStatementsSequence(statements, writer));
-        }
-        else {
-            this.#writeStatementsSequence(statements, writer);
-        }
-        writer.conditionalWrite(trailingSemi, ";");
-        writer.newLineIfLastNot();
-    }
-    static #writeStatementsSequence(statements, writer) {
-        for (const statement of statements) {
-            if (isTSMorphStatementStructure(statement)) {
-                writer.write(printStructure(statement));
-            }
-            else {
-                statement.writerFunction(writer);
-            }
-        }
-    }
-    static #writeExpressionsSequence(expressions, delimiter) {
-        throw new Error("not yet implemented");
-    }
-    /** Leading comments or whitespace. */
-    leadingTrivia = [];
-    /** Trailing comments or whitespace. */
-    trailingTrivia = [];
-    /** @internal */
-    [WRITER_FUNCTION_KEY](writer) {
-        this.#writeTrivia(true, writer);
-        this[WRITE_BETWEEN_TRIVIA](writer);
-        this.#writeTrivia(false, writer);
-    }
-    #writeTrivia(isLeading, writer) {
-        const iterator = isLeading ? this.leadingTrivia : this.trailingTrivia;
-        for (const trivia of iterator) {
-            if (typeof trivia === "function")
-                trivia(writer);
-            else
-                writer.writeLine(trivia);
-        }
-    }
-}
-
-/**
- * @example `;`
- * @deprecated
- */
-class EmptyStatementImpl extends StatementWithTrivia {
-    static clone(source) {
-        const target = new EmptyStatementImpl();
-        this[COPY_FIELDS](source, target);
-        return target;
-    }
-    kind = StatementStructureKind.Empty;
-    [WRITE_BETWEEN_TRIVIA](writer) {
-        writer.writeLine(";");
-    }
-}
-StatementStructureClassesMap.set(StatementStructureKind.Empty, EmptyStatementImpl);
 
 /**
  * This is a map for specifying statements across several class members for a single class field.
@@ -8052,4 +8141,4 @@ class MemberedTypeToClass {
 }
 _a = MemberedTypeToClass;
 
-export { ArrayTypeStructureImpl, CallSignatureDeclarationImpl, ClassDeclarationImpl, ClassFieldStatementsMap, ClassMembersMap, ClassStaticBlockDeclarationImpl, ClassSupportsStatementsFlags, ConditionalTypeStructureImpl, ConstructSignatureDeclarationImpl, ConstructorDeclarationImpl, ConstructorDeclarationOverloadImpl, DecoratorImpl, EmptyStatementImpl, EnumDeclarationImpl, EnumMemberImpl, ExportAssignmentImpl, ExportDeclarationImpl, ExportManager, ExportSpecifierImpl, FunctionDeclarationImpl, FunctionDeclarationOverloadImpl, FunctionTypeStructureImpl, FunctionWriterStyle, GetAccessorDeclarationImpl, ImportAttributeImpl, ImportDeclarationImpl, ImportManager, ImportSpecifierImpl, ImportTypeStructureImpl, IndexSignatureDeclarationImpl, IndexedAccessTypeStructureImpl, InferTypeStructureImpl, InterfaceDeclarationImpl, IntersectionTypeStructureImpl, JSDocImpl, JSDocTagImpl, JsxAttributeImpl, JsxElementImpl, JsxSelfClosingElementImpl, JsxSpreadAttributeImpl, LiteralTypeStructureImpl, MappedTypeStructureImpl, MemberedObjectTypeStructureImpl, MemberedTypeToClass, MethodDeclarationImpl, MethodDeclarationOverloadImpl, MethodSignatureImpl, ModuleDeclarationImpl, NamedTupleMemberTypeStructureImpl, NumberTypeStructureImpl, OptionalTypeStructureImpl, ParameterDeclarationImpl, ParameterTypeStructureImpl, ParenthesesTypeStructureImpl, PrefixOperatorsTypeStructureImpl, PropertyAssignmentImpl, PropertyDeclarationImpl, PropertySignatureImpl, QualifiedNameTypeStructureImpl, SetAccessorDeclarationImpl, ShorthandPropertyAssignmentImpl, SourceFileImpl, SpreadAssignmentImpl, StatementStructureKind, StringTypeStructureImpl, TemplateLiteralTypeStructureImpl, TupleTypeStructureImpl, TypeAliasDeclarationImpl, TypeArgumentedTypeStructureImpl, TypeMembersMap, TypeParameterDeclarationImpl, TypePredicateTypeStructureImpl, TypeStructureKind, UnionTypeStructureImpl, UnknownStringStatementImpl, UnknownWriterStatementImpl, VariableDeclarationImpl, VariableStatementImpl, VoidNodeToStructureConsole, WriterTypeStructureImpl, forEachAugmentedStructureChild, getAugmentedStructure, isClassMemberStructure, isJsxStructure, isObjectLiteralExpressionPropertyStructure, isStatementStructure, isStatementedStructure, isTSMorphStatementedStructure, isTypeElementMemberStructure, parseLiteralType };
+export { ArrayTypeStructureImpl, BlockStatementImpl, CallSignatureDeclarationImpl, ClassDeclarationImpl, ClassFieldStatementsMap, ClassMembersMap, ClassStaticBlockDeclarationImpl, ClassSupportsStatementsFlags, ConditionalTypeStructureImpl, ConstructSignatureDeclarationImpl, ConstructorDeclarationImpl, ConstructorDeclarationOverloadImpl, DecoratorImpl, EnumDeclarationImpl, EnumMemberImpl, ExportAssignmentImpl, ExportDeclarationImpl, ExportManager, ExportSpecifierImpl, FunctionDeclarationImpl, FunctionDeclarationOverloadImpl, FunctionTypeStructureImpl, FunctionWriterStyle, GetAccessorDeclarationImpl, ImportAttributeImpl, ImportDeclarationImpl, ImportManager, ImportSpecifierImpl, ImportTypeStructureImpl, IndexSignatureDeclarationImpl, IndexedAccessTypeStructureImpl, InferTypeStructureImpl, InterfaceDeclarationImpl, IntersectionTypeStructureImpl, JSDocImpl, JSDocTagImpl, JsxAttributeImpl, JsxElementImpl, JsxSelfClosingElementImpl, JsxSpreadAttributeImpl, KeywordStatementEnum, KeywordStatementImpl, LiteralTypeStructureImpl, MappedTypeStructureImpl, MemberedObjectTypeStructureImpl, MemberedTypeToClass, MethodDeclarationImpl, MethodDeclarationOverloadImpl, MethodSignatureImpl, ModuleDeclarationImpl, NamedTupleMemberTypeStructureImpl, NumberTypeStructureImpl, OptionalTypeStructureImpl, ParameterDeclarationImpl, ParameterTypeStructureImpl, ParenthesesTypeStructureImpl, PrefixOperatorsTypeStructureImpl, PropertyAssignmentImpl, PropertyDeclarationImpl, PropertySignatureImpl, QualifiedNameTypeStructureImpl, SetAccessorDeclarationImpl, ShorthandPropertyAssignmentImpl, SourceFileImpl, SpreadAssignmentImpl, StatementStructureKind, StringTypeStructureImpl, TemplateLiteralTypeStructureImpl, TupleTypeStructureImpl, TypeAliasDeclarationImpl, TypeArgumentedTypeStructureImpl, TypeMembersMap, TypeParameterDeclarationImpl, TypePredicateTypeStructureImpl, TypeStructureKind, UnionTypeStructureImpl, UnknownStringStatementImpl, UnknownWriterStatementImpl, VariableDeclarationImpl, VariableStatementImpl, VoidNodeToStructureConsole, WriterTypeStructureImpl, forEachAugmentedStructureChild, getAugmentedStructure, isClassMemberStructure, isJsxStructure, isObjectLiteralExpressionPropertyStructure, isStatementStructure, isStatementedStructure, isTSMorphStatementedStructure, isTypeElementMemberStructure, parseLiteralType };

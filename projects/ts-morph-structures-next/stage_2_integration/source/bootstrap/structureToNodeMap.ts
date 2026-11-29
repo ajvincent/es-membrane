@@ -13,7 +13,6 @@ import type {
 
 import {
   AugmentedStructureAndNodeData,
-  type StatementResolver,
 } from "./StructureToNodeData/Augmented.js";
 
 import {
@@ -34,10 +33,9 @@ interface MapAndRootStructure {
  */
 export function structureImplToNodeMap(
   nodeWithStructures: NodeWithStructures,
-  statementResolver: StatementResolver,
 ): MapAndRootStructure
 {
-  const data = new AugmentedStructureAndNodeData(nodeWithStructures, statementResolver);
+  const data = new AugmentedStructureAndNodeData(nodeWithStructures);
   const rootStructure = data.fill();
   return {
     map: data.augmentedStructureToNodeMap,

@@ -32,6 +32,10 @@ import type {
   stringOrWriterFunction
 } from "../../types/stringOrWriterFunction.js";
 
+import {
+  convertStatementNode
+} from "../convertStatementNode.js";
+
 import type {
   NodeWithStructures
 } from "../types/conversions.js";
@@ -41,25 +45,29 @@ import {
 } from "./Base.js";
 // #endregion preamble
 
-export type StatementResolver = (statement: Statement) => AugmentedStatementStructures | undefined;
+export type TSMorphStatementResolver = (
+  statement: Statement & NodeWithStructures,
+) => AugmentedStructureAndNodeData;
 
 export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
   declare protected rootStructure: StructureImpls | null;
 
   declare readonly structureToNodeMap: Map<StructureImpls, Node>;
-  readonly augmentedStructureToNodeMap:Map<AugmentedStatementStructures | StructureImpls, Node>;
+  readonly augmentedStructureToNodeMap: Map<AugmentedStatementStructures | StructureImpls, Node>;
   readonly #unresolvedStatementIndices: Map<TSMorphStatementedStructureImpls, readonly number[]> = new Map;
 
-  readonly #statementResolver: StatementResolver;
+  readonly #tsMorphStatementResolver: TSMorphStatementResolver;
 
   constructor(
     nodeWithStructures: NodeWithStructures,
-    statementResolver: StatementResolver,
   )
   {
     super(nodeWithStructures);
     this.augmentedStructureToNodeMap = this.structureToNodeMap;
-    this.#statementResolver = statementResolver;
+
+    this.#tsMorphStatementResolver = (statement) => {
+      return new AugmentedStructureAndNodeData(statement);
+    }
   }
 
   public fill(): StructureImpls {
@@ -67,7 +75,9 @@ export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
   }
 
   protected upgradeRootStructure(rootStructure: Structure): StructureImpls {
-    return StructureClassesMap.get((rootStructure as KindedStructure<StructureKind>).kind)!.clone(rootStructure);
+    return StructureClassesMap.get(
+      (rootStructure as KindedStructure<StructureKind>).kind,
+    )!.clone(rootStructure);
   }
 
   protected collectDescendantStructures(
@@ -113,7 +123,11 @@ export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
       for (const index of unresolvedIndices) {
         const statementNode: Statement = statementNodes[index];
 
-        const resolvedStatement: AugmentedStatementStructures | undefined = this.#statementResolver(statementNode);
+        const resolvedStatement: AugmentedStatementStructures = convertStatementNode(
+          statementNode,
+          this.augmentedStructureToNodeMap,
+          this.#tsMorphStatementResolver
+        );
         if (resolvedStatement) {
           statementsSequence[index] = resolvedStatement;
         }

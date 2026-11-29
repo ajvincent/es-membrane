@@ -5,10 +5,7 @@ import type { StructureImpls } from "../exports.js";
 
 import type { NodeWithStructures } from "./types/conversions.js";
 
-import {
-  AugmentedStructureAndNodeData,
-  type StatementResolver,
-} from "./StructureToNodeData/Augmented.js";
+import { AugmentedStructureAndNodeData } from "./StructureToNodeData/Augmented.js";
 
 import { AugmentedStructures } from "../types/AugmentedStructures.js";
 // #endregion preamble
@@ -26,12 +23,8 @@ interface MapAndRootStructure {
  */
 export function structureImplToNodeMap(
   nodeWithStructures: NodeWithStructures,
-  statementResolver: StatementResolver,
 ): MapAndRootStructure {
-  const data = new AugmentedStructureAndNodeData(
-    nodeWithStructures,
-    statementResolver,
-  );
+  const data = new AugmentedStructureAndNodeData(nodeWithStructures);
   const rootStructure = data.fill();
   return {
     map: data.augmentedStructureToNodeMap,

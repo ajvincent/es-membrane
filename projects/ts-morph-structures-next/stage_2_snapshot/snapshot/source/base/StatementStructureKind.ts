@@ -19,11 +19,10 @@ export enum StatementStructureKind {
   Module,
   With,
   NotEmitted,
+  Labeled,
 
   /** @deprecated */
   UnknownWriter,
-  /** @deprecated */
-  Empty,
 }
 
 export interface KindedStatementStructure<

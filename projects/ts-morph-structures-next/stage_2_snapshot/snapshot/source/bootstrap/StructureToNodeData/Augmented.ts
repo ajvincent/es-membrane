@@ -24,14 +24,16 @@ import type {
 
 import type { stringOrWriterFunction } from "../../types/stringOrWriterFunction.js";
 
+import { convertStatementNode } from "../convertStatementNode.js";
+
 import type { NodeWithStructures } from "../types/conversions.js";
 
 import { BaseStructureAndNodeData } from "./Base.js";
 // #endregion preamble
 
-export type StatementResolver = (
-  statement: Statement,
-) => AugmentedStatementStructures | undefined;
+export type TSMorphStatementResolver = (
+  statement: Statement & NodeWithStructures,
+) => AugmentedStructureAndNodeData;
 
 export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
   declare protected rootStructure: StructureImpls | null;
@@ -46,15 +48,15 @@ export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
     readonly number[]
   > = new Map();
 
-  readonly #statementResolver: StatementResolver;
+  readonly #tsMorphStatementResolver: TSMorphStatementResolver;
 
-  constructor(
-    nodeWithStructures: NodeWithStructures,
-    statementResolver: StatementResolver,
-  ) {
+  constructor(nodeWithStructures: NodeWithStructures) {
     super(nodeWithStructures);
     this.augmentedStructureToNodeMap = this.structureToNodeMap;
-    this.#statementResolver = statementResolver;
+
+    this.#tsMorphStatementResolver = (statement) => {
+      return new AugmentedStructureAndNodeData(statement);
+    };
   }
 
   public fill(): StructureImpls {
@@ -108,8 +110,12 @@ export class AugmentedStructureAndNodeData extends BaseStructureAndNodeData {
       for (const index of unresolvedIndices) {
         const statementNode: Statement = statementNodes[index];
 
-        const resolvedStatement: AugmentedStatementStructures | undefined =
-          this.#statementResolver(statementNode);
+        const resolvedStatement: AugmentedStatementStructures =
+          convertStatementNode(
+            statementNode,
+            this.augmentedStructureToNodeMap,
+            this.#tsMorphStatementResolver,
+          );
         if (resolvedStatement) {
           statementsSequence[index] = resolvedStatement;
         }

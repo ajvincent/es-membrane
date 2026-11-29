@@ -99,6 +99,13 @@ function definePublicExports(): void
   });
 
   publicExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/structures/statements/KeywordStatementImpl.ts"),
+    exportNames: ["KeywordStatementEnum"],
+    isDefaultExport: false,
+    isType: false
+  });
+
+  publicExports.addExports({
     pathToExportedModule: pathToModule(distDir, "source/structures/statements/isStatementedStructure.ts"),
     exportNames: ["isStatementedStructure"],
     isDefaultExport: false,

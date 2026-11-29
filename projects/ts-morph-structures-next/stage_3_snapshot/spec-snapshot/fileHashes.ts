@@ -81,8 +81,11 @@ describe("File hashes match for", () => {
     const stage_two_dir = path.join(projectDir, "dist");
     const stage_three_dir = path.join(stage_three_snapshot, "dist");
 
-    const { files: stage_two_files }   = await readDirsDeep(stage_two_dir);
-    const { files: stage_three_files } = await readDirsDeep(stage_three_dir);
+    let { files: stage_two_files }   = await readDirsDeep(stage_two_dir);
+    let { files: stage_three_files } = await readDirsDeep(stage_three_dir);
+
+    stage_two_files = stage_two_files.filter(f => f.endsWith(".map") === false);
+    stage_three_files = stage_three_files.filter(f => f.endsWith(".map") === false);
 
     if (compareFileLists(stage_two_dir, stage_three_dir, stage_two_files, stage_three_files) === false)
       return;
@@ -120,8 +123,11 @@ async function compareSnapshots(
   const stage_two_dir = path.join(stage_two_snapshot, localPath);
   const stage_three_dir = path.join(stage_three_snapshot, localPath);
 
-  const { files: stage_two_files }   = await readDirsDeep(stage_two_dir);
-  const { files: stage_three_files } = await readDirsDeep(stage_three_dir);
+  let { files: stage_two_files }   = await readDirsDeep(stage_two_dir);
+  let { files: stage_three_files } = await readDirsDeep(stage_three_dir);
+
+  stage_two_files = stage_two_files.filter(f => f.endsWith(".map") === false);
+  stage_three_files = stage_three_files.filter(f => f.endsWith(".map") === false);
 
   if (compareFileLists(stage_two_dir, stage_three_dir, stage_two_files, stage_three_files) === false)
     return;

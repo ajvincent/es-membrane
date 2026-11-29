@@ -86,6 +86,13 @@ declare enum FunctionWriterStyle {
   SetAccessor = "SetAccessor",
 }
 
+declare enum KeywordStatementEnum {
+  Break = "break",
+  Continue = "continue",
+  Debugger = "debugger",
+  Empty = "",
+}
+
 declare enum StatementStructureKind {
   UnknownString = 1002000000,
   Comment = 1002000001,
@@ -105,10 +112,9 @@ declare enum StatementStructureKind {
   Module = 1002000015,
   With = 1002000016,
   NotEmitted = 1002000017,
+  Labeled = 1002000018,
   /** @deprecated */
-  UnknownWriter = 1002000018,
-  /** @deprecated */
-  Empty = 1002000019,
+  UnknownWriter = 1002000019,
 }
 
 declare enum TypeStructureKind {
@@ -141,7 +147,8 @@ declare enum TypeStructureKind {
 type ArrayOrValue<T> = T | readonly T[];
 type AugmentedStatementedStructures = TSMorphStatementedStructureImpls;
 type AugmentedStatementStructures =
-  | EmptyStatementImpl
+  | BlockStatementImpl
+  | KeywordStatementImpl
   | UnknownStringStatementImpl
   | UnknownWriterStatementImpl
   | StatementStructureImpls;
@@ -1540,6 +1547,10 @@ declare abstract class StatementWithTrivia<
     useBlock: boolean,
     statements: readonly AugmentedStatementStructures[],
     trailingSemi: boolean,
+    writer: CodeBlockWriter,
+  ): void;
+  protected static writeStatementsSequence(
+    statements: readonly AugmentedStatementStructures[],
     writer: CodeBlockWriter,
   ): void;
   /** @internal */
@@ -3907,13 +3918,25 @@ declare class WriterTypeStructureImpl extends TypeStructuresBase<TypeStructureKi
 //#endregion type structure classes
 //#region statement structure classes
 
-/**
- * @example `;`
- * @deprecated
- */
-declare class EmptyStatementImpl extends StatementWithTrivia<StatementStructureKind.Empty> {
-  readonly kind = StatementStructureKind.Empty;
-  static clone(source: EmptyStatementImpl): EmptyStatementImpl;
+/** @example `{\n  // other statements\n}` */
+declare class BlockStatementImpl extends StatementWithTrivia<StatementStructureKind.Block> {
+  readonly kind = StatementStructureKind.Block;
+  readonly statementsSequence: AugmentedStatementStructures[];
+  static clone(source: BlockStatementImpl): BlockStatementImpl;
+  protected static [COPY_FIELDS](
+    source: BlockStatementImpl,
+    target: BlockStatementImpl,
+  ): void;
+  protected [WRITE_BETWEEN_TRIVIA](writer: CodeBlockWriter): void;
+}
+
+/** @example `break;` */
+declare class KeywordStatementImpl extends StatementWithTrivia<StatementStructureKind.Keyword> {
+  readonly kind = StatementStructureKind.Keyword;
+  readonly keyword: KeywordStatementEnum;
+  label?: string;
+  constructor(keyword: KeywordStatementEnum, label?: string);
+  static clone(source: KeywordStatementImpl): KeywordStatementImpl;
   protected [WRITE_BETWEEN_TRIVIA](writer: CodeBlockWriter): void;
 }
 
@@ -3951,6 +3974,7 @@ declare class UnknownWriterStatementImpl
 //#endregion expression structure classes
 export {
   ArrayTypeStructureImpl,
+  BlockStatementImpl,
   CallSignatureDeclarationImpl,
   ClassDeclarationImpl,
   ClassFieldStatementsMap,
@@ -3962,7 +3986,6 @@ export {
   ConstructorDeclarationImpl,
   ConstructorDeclarationOverloadImpl,
   DecoratorImpl,
-  EmptyStatementImpl,
   EnumDeclarationImpl,
   EnumMemberImpl,
   ExportAssignmentImpl,
@@ -3990,6 +4013,8 @@ export {
   JsxElementImpl,
   JsxSelfClosingElementImpl,
   JsxSpreadAttributeImpl,
+  KeywordStatementEnum,
+  KeywordStatementImpl,
   LiteralTypeStructureImpl,
   MappedTypeStructureImpl,
   MemberedObjectTypeStructureImpl,

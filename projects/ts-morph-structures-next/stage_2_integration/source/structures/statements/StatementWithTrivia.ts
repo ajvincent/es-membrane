@@ -71,16 +71,16 @@ extends StatementStructuresBase<Kind>
     }
 
     if (useBlock) {
-      writer.block(() => this.#writeStatementsSequence(statements, writer));
+      writer.block(() => this.writeStatementsSequence(statements, writer));
     } else {
-      this.#writeStatementsSequence(statements, writer);
+      this.writeStatementsSequence(statements, writer);
     }
 
     writer.conditionalWrite(trailingSemi, ";");
     writer.newLineIfLastNot();
   }
 
-  static #writeStatementsSequence(
+  protected static writeStatementsSequence(
     statements: readonly AugmentedStatementStructures[],
     writer: CodeBlockWriter,
   ): void

@@ -76,7 +76,7 @@ export class JSDocTagImpl
     }
 
     const match = JSDocTagImpl.#typeRE.exec(value.trim());
-    if (match) {
+    if (match && this.tagName !== "see") {
       try {
         const typeStructure: TypeStructures = parseLiteralType(match[1]);
         this.setTypeAndDescription(typeStructure, match[2]);

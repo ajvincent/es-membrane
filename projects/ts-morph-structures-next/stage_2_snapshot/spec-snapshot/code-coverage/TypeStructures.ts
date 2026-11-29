@@ -30,10 +30,10 @@ it("convertTypeNode covers all possible type nodes", () => {
   /* key: name of static method of Node.  value: class name in leafTypeNodeClasses */
   const staticAssertMethods: ReadonlyMap<string, string> = getStaticAssertMethodsOfNode(leafTypeNodeClasses);
 
-  // these are the static methods of Node that convertNode should be calling.
+  // these are the static methods of Node that convertTypeNode should be calling.
   const expectedMethodsOfNode = new Set<string>(staticAssertMethods.keys());
 
-  // these are the static methods of Node that convertNode actually calls.
+  // these are the static methods of Node that convertTypeNode actually calls.
   const foundMethodsOfNode = new Set<string>;
   {
     const CONVERT_FILE: SourceFile = getTS_SourceFile(stageDir, "snapshot/source/bootstrap/convertTypeNode.ts");
