@@ -897,7 +897,7 @@ function convertStatementNode(statementNode, structureImplToNodeMap, tsMorphStat
         Node.isInterfaceDeclaration(statementNode) ||
         Node.isModuleDeclaration(statementNode) ||
         Node.isTypeAliasDeclaration(statementNode) ||
-        Node.isVariableDeclaration(statementNode)) {
+        Node.isVariableStatement(statementNode)) {
         const descendantData = tsMorphStatementResolver(statementNode);
         const structure = descendantData.fill();
         for (const [descendantStructure, descendantNode,] of descendantData.augmentedStructureToNodeMap.entries()) {

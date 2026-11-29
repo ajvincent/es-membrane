@@ -41,7 +41,7 @@ export function convertStatementNode(
     Node.isInterfaceDeclaration(statementNode) ||
     Node.isModuleDeclaration(statementNode) ||
     Node.isTypeAliasDeclaration(statementNode) ||
-    Node.isVariableDeclaration(statementNode)
+    Node.isVariableStatement(statementNode)
   ) {
     const descendantData: AugmentedStructureAndNodeData =
       tsMorphStatementResolver(statementNode);

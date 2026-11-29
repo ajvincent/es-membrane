@@ -3,12 +3,7 @@ import assert from "node:assert/strict";
 import {
   type ClassDeclaration,
   type MethodDeclaration,
-  ModuleKind,
-  ModuleResolutionKind,
   Node,
-  Project,
-  ProjectOptions,
-  ScriptTarget,
   TypeNode,
   VariableDeclaration,
 } from "ts-morph";
@@ -49,6 +44,10 @@ import type {
   NodeToStructureConsole
 } from "#stage_two/snapshot/source/bootstrap/types/conversions.js";
 
+import {
+  InMemoryProject
+} from "../../support/inMemoryProject.js";
+
 describe("convertTypeNode generates correct type structures, with type", () => {
   //#region set-up, tear-down
   let declaration: VariableDeclaration;
@@ -62,25 +61,11 @@ describe("convertTypeNode generates correct type structures, with type", () => {
   }
   failCallback satisfies NodeToStructureConsole;
 
-  let inMemoryProject: Project;
-
   beforeAll(() => {
     failMessage = undefined;
     failNode = null;
 
-    const TSC_CONFIG: ProjectOptions = {
-      "compilerOptions": {
-        "lib": ["es2022"],
-        "module": ModuleKind.ESNext,
-        "target": ScriptTarget.ESNext,
-        "moduleResolution": ModuleResolutionKind.NodeNext,
-      },
-      skipAddingFilesFromTsConfig: true,
-      useInMemoryFileSystem: true,
-    };
-
-    inMemoryProject = new Project(TSC_CONFIG);
-    const sourceFile = inMemoryProject.createSourceFile("file.ts", `
+    const sourceFile = InMemoryProject.createSourceFile("convertTypeNode-test.ts", `
 const refSymbol = Symbol("reference symbol");
 enum NumberEnum {
   one = 1,
@@ -157,7 +142,7 @@ let A: string;
   });
 
   it("`ThisTypeNode`", () => {
-    const sourceFile = inMemoryProject.createSourceFile("thisTypeTest.ts", `
+    const sourceFile = InMemoryProject.createSourceFile("thisTypeTest.ts", `
 class ThisTypeReference {
   getThis(): this {
     return this;

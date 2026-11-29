@@ -1,11 +1,6 @@
 import {
   IndexSignatureDeclaration,
-  ModuleKind,
-  ModuleResolutionKind,
   Node,
-  Project,
-  ProjectOptions,
-  ScriptTarget,
   SourceFile,
   StructureKind,
 } from "ts-morph";
@@ -28,6 +23,10 @@ import type {
 
 import buildTypesForStructures from "#stage_two/snapshot/source/bootstrap/buildTypesForStructures.js";
 
+import {
+  InMemoryProject
+} from "../../support/inMemoryProject.js";
+
 describe("buildTypesForStructures applies a type node converter for each structure", () => {
   let sourceFile: SourceFile;
 
@@ -45,19 +44,7 @@ describe("buildTypesForStructures applies a type node converter for each structu
   }
 
   beforeAll(() => {
-    const TSC_CONFIG: ProjectOptions = {
-      "compilerOptions": {
-        "lib": ["es2022"],
-        "module": ModuleKind.ESNext,
-        "target": ScriptTarget.ESNext,
-        "moduleResolution": ModuleResolutionKind.NodeNext,
-      },
-      skipAddingFilesFromTsConfig: true,
-      useInMemoryFileSystem: true,
-    };
-
-    const project = new Project(TSC_CONFIG);
-    sourceFile = project.createSourceFile("file.ts");
+    sourceFile = InMemoryProject.createSourceFile("buildTypesForStructures-test.ts");
   });
 
   beforeEach(() => {

@@ -2,12 +2,7 @@ import {
   type ConstructorDeclaration,
   type FunctionDeclaration,
   type MethodDeclaration,
-  ModuleKind,
   ModuleDeclarationKind,
-  ModuleResolutionKind,
-  Project,
-  type ProjectOptions,
-  ScriptTarget,
   type SourceFile,
   type SourceFileStructure,
   StructureKind,
@@ -21,27 +16,17 @@ import {
   getOverloadIndex,
 } from "#stage_two/snapshot/source/bootstrap/adjustForOverloads.js";
 
+import {
+  InMemoryProject
+} from "../../support/inMemoryProject.js";
+
 type OverloadableDeclaration = ConstructorDeclaration | FunctionDeclaration | MethodDeclaration;
 
 describe("adjustForOverloads:", () => {
   let sourceFile: SourceFile;
 
   beforeAll(() => {
-    const TSC_CONFIG: ProjectOptions = {
-      "compilerOptions": {
-        "lib": ["es2022"],
-        "module": ModuleKind.ESNext,
-        "target": ScriptTarget.ESNext,
-        "moduleResolution": ModuleResolutionKind.NodeNext,
-        "noEmit": true,
-        "declaration": true,
-      },
-      skipAddingFilesFromTsConfig: true,
-      useInMemoryFileSystem: true,
-    };
-
-    const project = new Project(TSC_CONFIG);
-    sourceFile = project.createSourceFile("file.ts");
+    sourceFile = InMemoryProject.createSourceFile("adjustForOverloads-test.ts");
   });
 
   afterEach(() => {
