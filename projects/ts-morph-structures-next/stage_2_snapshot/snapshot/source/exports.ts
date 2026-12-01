@@ -76,6 +76,8 @@ export type { TypeParameterDeclarationStructureClassIfc } from "./interfaces/sta
 export type { TypeParameteredNodeStructureClassIfc } from "./interfaces/standard/TypeParameteredNodeStructureClassIfc.js";
 export type { VariableDeclarationStructureClassIfc } from "./interfaces/standard/VariableDeclarationStructureClassIfc.js";
 export type { VariableStatementStructureClassIfc } from "./interfaces/standard/VariableStatementStructureClassIfc.js";
+export { isExpressionStructure } from "./structures/expression/isExpressionStructure.js";
+export { UnknownStringExpressionImpl } from "./structures/expression/UnknownStringExpressionImpl.js";
 export { CallSignatureDeclarationImpl } from "./structures/standard/CallSignatureDeclarationImpl.js";
 export { ClassDeclarationImpl } from "./structures/standard/ClassDeclarationImpl.js";
 export { ClassStaticBlockDeclarationImpl } from "./structures/standard/ClassStaticBlockDeclarationImpl.js";

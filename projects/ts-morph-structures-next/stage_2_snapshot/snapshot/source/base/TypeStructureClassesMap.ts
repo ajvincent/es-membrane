@@ -1,12 +1,13 @@
 import type { Class } from "type-fest";
 
+import type { TypeStructures } from "../structures/type/TypeStructures.js";
+
+import type { CloneableTypeStructure } from "../types/CloneableStructure.js";
+
 import type {
   KindedTypeStructure,
   TypeStructureKind,
-  TypeStructures,
-} from "../exports.js";
-
-import type { CloneableTypeStructure } from "../internal-exports.js";
+} from "./TypeStructureKind.js";
 
 class TypeStructureClassesMapClass extends Map<
   TypeStructureKind,

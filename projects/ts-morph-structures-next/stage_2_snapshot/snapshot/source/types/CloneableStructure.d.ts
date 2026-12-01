@@ -8,6 +8,8 @@ import type {
   TypeStructures,
 } from "../exports.js";
 
+import type { ExpressionStructures } from "../structures/expression/ExpressionStructures.ts";
+
 export type CloneableStructure<
   Base extends Structure,
   Result extends StructureImpls,
@@ -25,3 +27,8 @@ export type CloneableStatementStructure<
 > = Class<Base> & {
   clone(other: Base): Base;
 };
+
+export type CloneableExpressionStructure<Base extends ExpressionStructures> =
+  Class<Base> & {
+    clone(other: Base): Base;
+  };

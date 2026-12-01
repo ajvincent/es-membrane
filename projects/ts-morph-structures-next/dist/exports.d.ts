@@ -79,6 +79,10 @@ declare enum ClassSupportsStatementsFlags {
   ConstructorTailStatements = 128,
 }
 
+declare enum ExpressionStructureKind {
+  UnknownString = 1000999999,
+}
+
 declare enum FunctionWriterStyle {
   Arrow = "Arrow",
   Method = "Method",
@@ -155,7 +159,8 @@ type AugmentedStatementStructures =
 type AugmentedStructures =
   | StructureImpls
   | TypeStructures
-  | AugmentedStatementStructures;
+  | AugmentedStatementStructures
+  | ExpressionStructures;
 type ClassFieldStatement = string | WriterFunction | StatementStructureImpls;
 type ClassMemberImpl =
   | ConstructorDeclarationImpl
@@ -170,6 +175,7 @@ type ClassMemberStructureImpls =
   | MethodDeclarationImpl
   | PropertyDeclarationImpl
   | SetAccessorDeclarationImpl;
+type ExpressionStructures = UnknownStringExpressionImpl;
 type InterfaceMemberStructureImpls = TypeElementMemberStructureImpls;
 type JsxStructureImpls =
   | JsxAttributeImpl
@@ -796,6 +802,12 @@ interface JsxSpreadAttributeStructureClassIfc {
   expression: string;
 }
 
+interface KindedExpressionStructure<
+  TKind extends ExpressionStructureKind,
+> extends NodeWriter {
+  readonly kind: TKind;
+}
+
 interface KindedStatementStructure<
   TKind extends StatementStructureKind,
 > extends NodeWriter {
@@ -1060,6 +1072,9 @@ declare function getAugmentedStructure<TKind extends StructureKind>(
 declare function isClassMemberStructure(
   structure: AugmentedStructures,
 ): structure is ClassMemberStructureImpls;
+declare function isExpressionStructure(
+  structure: AugmentedStructures,
+): structure is ExpressionStructures;
 declare function isJsxStructure(
   structure: AugmentedStructures,
 ): structure is JsxStructureImpls;
@@ -1364,6 +1379,17 @@ declare class ExportManager {
   addExports(context: AddExportContext): void;
   /** Get the export declarations, sorted by path to file, then internally by specified export values. */
   getDeclarations(): ExportDeclarationImpl[];
+}
+
+declare abstract class ExpressionStructureBase<
+  Kind extends ExpressionStructureKind,
+>
+  extends WriterStructuresBase
+  implements KindedExpressionStructure<Kind>
+{
+  abstract readonly kind: Kind;
+  /** @internal */
+  [STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures>;
 }
 
 /**
@@ -3971,6 +3997,16 @@ declare class UnknownWriterStatementImpl
 
 //#endregion statement structure classes
 //#region expression structure classes
+
+/** For unparsed strings the user provides.  You should never need to construct these manually. */
+declare class UnknownStringExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.UnknownString> {
+  readonly kind = ExpressionStructureKind.UnknownString;
+  readonly value: string;
+  constructor(value: string);
+  static clone(other: UnknownStringExpressionImpl): UnknownStringExpressionImpl;
+  protected [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
+}
+
 //#endregion expression structure classes
 export {
   ArrayTypeStructureImpl,
@@ -4049,6 +4085,7 @@ export {
   TypePredicateTypeStructureImpl,
   TypeStructureKind,
   UnionTypeStructureImpl,
+  UnknownStringExpressionImpl,
   UnknownStringStatementImpl,
   UnknownWriterStatementImpl,
   VariableDeclarationImpl,
@@ -4058,6 +4095,7 @@ export {
   forEachAugmentedStructureChild,
   getAugmentedStructure,
   isClassMemberStructure,
+  isExpressionStructure,
   isJsxStructure,
   isObjectLiteralExpressionPropertyStructure,
   isStatementStructure,

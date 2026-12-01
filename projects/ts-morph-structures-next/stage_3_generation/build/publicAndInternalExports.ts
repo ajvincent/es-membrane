@@ -20,6 +20,7 @@ export default async function defineExistingExports(
   definePublicExports();
   defineInternalExports();
   await Promise.all([
+    defineExpressionStructurePublicExports(),
     defineStatementStructurePublicExports(),
     defineTypeStructurePublicExports(),
   ]);
@@ -87,6 +88,13 @@ function definePublicExports(): void
     exportNames: [
       "VoidNodeToStructureConsole"
     ],
+    isDefaultExport: false,
+    isType: false
+  });
+
+  publicExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/structures/expression/isExpressionStructure.ts"),
+    exportNames: ["isExpressionStructure"],
     isDefaultExport: false,
     isType: false
   });
@@ -438,6 +446,22 @@ async function defineStatementStructurePublicExports(): Promise<void>
   structureFiles.forEach((moduleFileName) => {
     publicExports.addExports({
       pathToExportedModule: pathToModule(distDir, "source/structures/statements" + path.sep + moduleFileName),
+      exportNames: [moduleFileName.replace(".ts", "")],
+      isDefaultExport: false,
+      isType: false
+    });
+  });
+}
+
+async function defineExpressionStructurePublicExports(): Promise<void>
+{
+  const sourceDir = path.join(projectDir, "stage_2_integration/source/structures/expression");
+  const structureFiles = (await fs.readdir(
+    sourceDir
+  )).filter(f => f.endsWith("ExpressionImpl.ts"));
+  structureFiles.forEach((moduleFileName) => {
+    publicExports.addExports({
+      pathToExportedModule: pathToModule(distDir, "source/structures/expression" + path.sep + moduleFileName),
       exportNames: [moduleFileName.replace(".ts", "")],
       isDefaultExport: false,
       isType: false
