@@ -1,5 +1,9 @@
 import {
+  CodeBlockWriter,
   type SourceFile,
+  StructureKind,
+  VariableStatementStructure,
+  printStructure,
 } from "ts-morph";
 
 import getTS_SourceFile from "#utilities/source/getTS_SourceFile.js";
@@ -24,4 +28,30 @@ it("sourceFile.getStructure() does not preserve leading or trailing trivia", () 
       expect(firstStatement.trailingTrivia).withContext("firstStatement.trailingTrivia").toBeUndefined();
     }
   }
+});
+
+it("Leading and trailing trivia show up in printStructure calls, but without unnecessary new lines", () => {
+  const structure: VariableStatementStructure = {
+    declarations: [
+      {
+        kind: StructureKind.VariableDeclaration,
+        name: "x",
+        type: "number"
+      },
+    ],
+    kind: StructureKind.VariableStatement,
+
+    leadingTrivia: [
+      "hello",
+      (writer: CodeBlockWriter) => {
+        writer.write("world\n");
+      }
+    ],
+
+    trailingTrivia: [
+      "welcome"
+    ],
+  };
+
+  expect(printStructure(structure)).toEqual(`hello\nworld\nlet x: number;welcome`);
 });
