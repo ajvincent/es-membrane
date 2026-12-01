@@ -4,7 +4,7 @@ import type {
 
 import type {
   AugmentedStatementStructures
-} from "../structures/statements/AugmentedStatements.ts";
+} from "../structures/statement/AugmentedStatements.ts";
 
 import type {
   TypeStructures

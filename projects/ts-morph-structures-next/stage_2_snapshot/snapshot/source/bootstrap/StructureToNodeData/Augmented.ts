@@ -12,9 +12,9 @@ import type {
 
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 
-import type { AugmentedStatementStructures } from "../../structures/statements/AugmentedStatements.js";
+import type { AugmentedStatementStructures } from "../../structures/statement/AugmentedStatements.js";
 
-import { isStatementedStructure } from "../../structures/statements/isStatementedStructure.js";
+import { isStatementedStructure } from "../../structures/statement/isStatementedStructure.js";
 
 import type {
   StructureImpls,

@@ -103,7 +103,7 @@ export const StatementedNodeSpecialCases: DecoratorModuleModifierTraps = {
     );
 
     module.addImports(
-      "source/structures/statements/isStatementStructure.ts",
+      "source/structures/statement/isStatementStructure.ts",
       ["isStatementStructure"],
       []
     );

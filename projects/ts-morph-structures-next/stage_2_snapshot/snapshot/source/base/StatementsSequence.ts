@@ -8,11 +8,11 @@ import {
 
 import { WriterStructuresBase } from "../structures/WriterStructuresBase.js";
 
-import type { AugmentedStatementStructures } from "../structures/statements/AugmentedStatements.js";
+import type { AugmentedStatementStructures } from "../structures/statement/AugmentedStatements.js";
 
-import { UnknownStringStatementImpl } from "../structures/statements/UnknownStringStatementImpl.js";
+import { UnknownStringStatementImpl } from "../structures/statement/UnknownStringStatementImpl.js";
 
-import { UnknownWriterStatementImpl } from "../structures/statements/UnknownWriterStatementImpl.js";
+import { UnknownWriterStatementImpl } from "../structures/statement/UnknownWriterStatementImpl.js";
 
 import type { StatementStructureImpls } from "../types/StructureImplUnions.js";
 

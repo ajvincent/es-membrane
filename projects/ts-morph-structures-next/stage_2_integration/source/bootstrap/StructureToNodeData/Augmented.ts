@@ -16,11 +16,11 @@ import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 
 import type {
   AugmentedStatementStructures
-} from "../../structures/statements/AugmentedStatements.js";
+} from "../../structures/statement/AugmentedStatements.js";
 
 import {
   isStatementedStructure
-} from "../../structures/statements/isStatementedStructure.js";
+} from "../../structures/statement/isStatementedStructure.js";
 
 import type {
   StructureImpls,

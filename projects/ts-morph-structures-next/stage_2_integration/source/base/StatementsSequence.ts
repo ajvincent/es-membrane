@@ -14,15 +14,15 @@ import {
 
 import type {
   AugmentedStatementStructures,
-} from "../structures/statements/AugmentedStatements.js";
+} from "../structures/statement/AugmentedStatements.js";
 
 import {
   UnknownStringStatementImpl
-} from "../structures/statements/UnknownStringStatementImpl.js";
+} from "../structures/statement/UnknownStringStatementImpl.js";
 
 import {
   UnknownWriterStatementImpl
-} from "../structures/statements/UnknownWriterStatementImpl.js";
+} from "../structures/statement/UnknownWriterStatementImpl.js";
 
 import type {
   StatementStructureImpls

@@ -1,4 +1,3 @@
-
 import {
   StatementStructureKind
 } from "../../base/StatementStructureKind.js";

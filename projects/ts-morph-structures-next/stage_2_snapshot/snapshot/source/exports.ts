@@ -130,16 +130,16 @@ export { VariableStatementImpl } from "./structures/standard/VariableStatementIm
 export type {
   AugmentedStatementedStructures,
   AugmentedStatementStructures,
-} from "./structures/statements/AugmentedStatements.js";
-export { BlockStatementImpl } from "./structures/statements/BlockStatementImpl.js";
-export { isStatementedStructure } from "./structures/statements/isStatementedStructure.js";
-export { isStatementStructure } from "./structures/statements/isStatementStructure.js";
+} from "./structures/statement/AugmentedStatements.js";
+export { BlockStatementImpl } from "./structures/statement/BlockStatementImpl.js";
+export { isStatementedStructure } from "./structures/statement/isStatementedStructure.js";
+export { isStatementStructure } from "./structures/statement/isStatementStructure.js";
 export {
   KeywordStatementEnum,
   KeywordStatementImpl,
-} from "./structures/statements/KeywordStatementImpl.js";
-export { UnknownStringStatementImpl } from "./structures/statements/UnknownStringStatementImpl.js";
-export { UnknownWriterStatementImpl } from "./structures/statements/UnknownWriterStatementImpl.js";
+} from "./structures/statement/KeywordStatementImpl.js";
+export { UnknownStringStatementImpl } from "./structures/statement/UnknownStringStatementImpl.js";
+export { UnknownWriterStatementImpl } from "./structures/statement/UnknownWriterStatementImpl.js";
 export { ArrayTypeStructureImpl } from "./structures/type/ArrayTypeStructureImpl.js";
 export {
   ConditionalTypeStructureImpl,

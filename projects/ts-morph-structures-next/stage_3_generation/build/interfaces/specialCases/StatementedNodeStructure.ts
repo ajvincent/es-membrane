@@ -14,7 +14,11 @@ export const StatementedNodeInterfaceModifiers: InterfaceModuleModifierTraps = {
     module: InterfaceModule
   ): void
   {
-    module.addImports("source/structures/statements/AugmentedStatements.js", [], ["AugmentedStatementStructures"]);
+    module.addImports(
+      "source/structures/statement/AugmentedStatements.js",
+      [],
+      ["AugmentedStatementStructures"]
+    );
 
     const prop = new PropertySignatureImpl("statementsSequence");
     prop.isReadonly = true;

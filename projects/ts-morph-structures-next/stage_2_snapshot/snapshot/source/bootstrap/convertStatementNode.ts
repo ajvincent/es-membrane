@@ -9,9 +9,9 @@ import {
   KeywordStatementEnum,
   KeywordStatementImpl,
   UnknownStringStatementImpl,
-} from "../structures/statements/statementExports.js";
+} from "../structures/statement/statementExports.js";
 
-import type { StatementWithTrivia } from "../structures/statements/StatementWithTrivia.js";
+import type { StatementWithTrivia } from "../structures/statement/StatementWithTrivia.js";
 
 import type {
   StructureImpls,

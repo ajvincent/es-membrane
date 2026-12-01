@@ -21,7 +21,7 @@ import {
 
 import {
   UnknownStringStatementImpl
-} from "#stage_two/snapshot/source/structures/statements/UnknownStringStatementImpl.js";
+} from "#stage_two/snapshot/source/structures/statement/UnknownStringStatementImpl.js";
 
 import {
   serializeWriter

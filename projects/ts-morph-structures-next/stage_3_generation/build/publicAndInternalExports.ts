@@ -100,28 +100,28 @@ function definePublicExports(): void
   });
 
   publicExports.addExports({
-    pathToExportedModule: pathToModule(distDir, "source/structures/statements/AugmentedStatements.ts"),
+    pathToExportedModule: pathToModule(distDir, "source/structures/statement/AugmentedStatements.ts"),
     exportNames: ["AugmentedStatementStructures", "AugmentedStatementedStructures"], // export all the union types
     isDefaultExport: false,
     isType: true
   });
 
   publicExports.addExports({
-    pathToExportedModule: pathToModule(distDir, "source/structures/statements/KeywordStatementImpl.ts"),
+    pathToExportedModule: pathToModule(distDir, "source/structures/statement/KeywordStatementImpl.ts"),
     exportNames: ["KeywordStatementEnum"],
     isDefaultExport: false,
     isType: false
   });
 
   publicExports.addExports({
-    pathToExportedModule: pathToModule(distDir, "source/structures/statements/isStatementedStructure.ts"),
+    pathToExportedModule: pathToModule(distDir, "source/structures/statement/isStatementedStructure.ts"),
     exportNames: ["isStatementedStructure"],
     isDefaultExport: false,
     isType: false,
   });
 
   publicExports.addExports({
-    pathToExportedModule: pathToModule(distDir, "source/structures/statements/isStatementStructure.ts"),
+    pathToExportedModule: pathToModule(distDir, "source/structures/statement/isStatementStructure.ts"),
     exportNames: ["isStatementStructure"],
     isDefaultExport: false,
     isType: false,
@@ -439,13 +439,13 @@ async function defineTypeStructurePublicExports(): Promise<void>
 
 async function defineStatementStructurePublicExports(): Promise<void>
 {
-  const sourceDir = path.join(projectDir, "stage_2_integration/source/structures/statements");
+  const sourceDir = path.join(projectDir, "stage_2_integration/source/structures/statement");
   const structureFiles = (await fs.readdir(
     sourceDir
   )).filter(f => f.endsWith("StatementImpl.ts"));
   structureFiles.forEach((moduleFileName) => {
     publicExports.addExports({
-      pathToExportedModule: pathToModule(distDir, "source/structures/statements" + path.sep + moduleFileName),
+      pathToExportedModule: pathToModule(distDir, "source/structures/statement" + path.sep + moduleFileName),
       exportNames: [moduleFileName.replace(".ts", "")],
       isDefaultExport: false,
       isType: false

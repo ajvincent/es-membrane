@@ -1,6 +1,6 @@
 import type { ExpressionStructures } from "../structures/expression/ExpressionStructures.ts";
 
-import type { AugmentedStatementStructures } from "../structures/statements/AugmentedStatements.ts";
+import type { AugmentedStatementStructures } from "../structures/statement/AugmentedStatements.ts";
 
 import type { TypeStructures } from "../structures/type/TypeStructures.ts";
 
