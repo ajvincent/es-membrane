@@ -44,7 +44,7 @@ it("Leading and trailing trivia show up in printStructure calls, but without unn
     leadingTrivia: [
       "hello",
       (writer: CodeBlockWriter) => {
-        writer.write("world\n");
+        writer.write("world");
       }
     ],
 
@@ -53,5 +53,5 @@ it("Leading and trailing trivia show up in printStructure calls, but without unn
     ],
   };
 
-  expect(printStructure(structure)).toEqual(`hello\nworld\nlet x: number;welcome`);
+  expect(printStructure(structure)).toEqual(`hello\nworldlet x: number;welcome`);
 });

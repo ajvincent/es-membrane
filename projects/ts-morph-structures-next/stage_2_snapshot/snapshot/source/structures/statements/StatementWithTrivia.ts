@@ -101,10 +101,17 @@ export abstract class StatementWithTrivia<
   }
 
   #writeTrivia(isLeading: boolean, writer: CodeBlockWriter): void {
-    const iterator = isLeading ? this.leadingTrivia : this.trailingTrivia;
+    const iterator: stringOrWriterFunction[] = isLeading
+      ? this.leadingTrivia
+      : this.trailingTrivia;
+    let foundFirst: boolean = false;
+
     for (const trivia of iterator) {
+      if (foundFirst) writer.newLineIfLastNot();
+
       if (typeof trivia === "function") trivia(writer);
-      else writer.writeLine(trivia);
+      else writer.write(trivia);
+      foundFirst = true;
     }
   }
 

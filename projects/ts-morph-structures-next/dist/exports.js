@@ -804,12 +804,18 @@ class StatementWithTrivia extends StatementStructuresBase {
         this.#writeTrivia(false, writer);
     }
     #writeTrivia(isLeading, writer) {
-        const iterator = isLeading ? this.leadingTrivia : this.trailingTrivia;
+        const iterator = isLeading
+            ? this.leadingTrivia
+            : this.trailingTrivia;
+        let foundFirst = false;
         for (const trivia of iterator) {
+            if (foundFirst)
+                writer.newLineIfLastNot();
             if (typeof trivia === "function")
                 trivia(writer);
             else
-                writer.writeLine(trivia);
+                writer.write(trivia);
+            foundFirst = true;
         }
     }
 }
