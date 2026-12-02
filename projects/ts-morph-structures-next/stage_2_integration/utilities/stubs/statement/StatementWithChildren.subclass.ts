@@ -49,6 +49,7 @@ export class StatementWithChildren extends StatementWithTrivia<StatementStructur
     writer: CodeBlockWriter
   ): void
   {
+    void WRITE_STATEMENTS_SEQUENCE;
     // calls to StatementWithChildren[WRITE_STATEMENTS_SEQUENCE]() go here
   }
 }
