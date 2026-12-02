@@ -11,7 +11,7 @@ export enum StatementStructureKind {
   Case,
   While,
   Try,
-  ForCondition,
+  For,
   ForIn,
   ForOf,
   Label,

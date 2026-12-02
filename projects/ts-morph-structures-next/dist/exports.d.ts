@@ -81,6 +81,17 @@ declare enum ClassSupportsStatementsFlags {
 
 declare enum ExpressionStructureKind {
   UnknownString = 1000999999,
+  QualifiedName = 1001000000,
+  Call = 1001000001,
+  Parentheses = 1001000002,
+  TypeArgumented = 1001000003,
+  ArrayLiteral = 1001000004,
+  Function = 1001000005,
+  Primitive = 1001000006,
+  Unary = 1001000007,
+  Binary = 1001000008,
+  Ternary = 1001000009,
+  ObjectLiteral = 1001000010,
 }
 
 declare enum FunctionWriterStyle {
@@ -108,7 +119,7 @@ declare enum StatementStructureKind {
   Case = 1002000007,
   While = 1002000008,
   Try = 1002000009,
-  ForCondition = 1002000010,
+  For = 1002000010,
   ForIn = 1002000011,
   ForOf = 1002000012,
   Label = 1002000013,

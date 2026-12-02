@@ -15,7 +15,7 @@ var StatementStructureKind;
     StatementStructureKind[StatementStructureKind["Case"] = 1002000007] = "Case";
     StatementStructureKind[StatementStructureKind["While"] = 1002000008] = "While";
     StatementStructureKind[StatementStructureKind["Try"] = 1002000009] = "Try";
-    StatementStructureKind[StatementStructureKind["ForCondition"] = 1002000010] = "ForCondition";
+    StatementStructureKind[StatementStructureKind["For"] = 1002000010] = "For";
     StatementStructureKind[StatementStructureKind["ForIn"] = 1002000011] = "ForIn";
     StatementStructureKind[StatementStructureKind["ForOf"] = 1002000012] = "ForOf";
     StatementStructureKind[StatementStructureKind["Label"] = 1002000013] = "Label";
@@ -3490,6 +3490,17 @@ function defineProject() {
 var ExpressionStructureKind;
 (function (ExpressionStructureKind) {
     ExpressionStructureKind[ExpressionStructureKind["UnknownString"] = 1000999999] = "UnknownString";
+    ExpressionStructureKind[ExpressionStructureKind["QualifiedName"] = 1001000000] = "QualifiedName";
+    ExpressionStructureKind[ExpressionStructureKind["Call"] = 1001000001] = "Call";
+    ExpressionStructureKind[ExpressionStructureKind["Parentheses"] = 1001000002] = "Parentheses";
+    ExpressionStructureKind[ExpressionStructureKind["TypeArgumented"] = 1001000003] = "TypeArgumented";
+    ExpressionStructureKind[ExpressionStructureKind["ArrayLiteral"] = 1001000004] = "ArrayLiteral";
+    ExpressionStructureKind[ExpressionStructureKind["Function"] = 1001000005] = "Function";
+    ExpressionStructureKind[ExpressionStructureKind["Primitive"] = 1001000006] = "Primitive";
+    ExpressionStructureKind[ExpressionStructureKind["Unary"] = 1001000007] = "Unary";
+    ExpressionStructureKind[ExpressionStructureKind["Binary"] = 1001000008] = "Binary";
+    ExpressionStructureKind[ExpressionStructureKind["Ternary"] = 1001000009] = "Ternary";
+    ExpressionStructureKind[ExpressionStructureKind["ObjectLiteral"] = 1001000010] = "ObjectLiteral";
 })(ExpressionStructureKind || (ExpressionStructureKind = {}));
 
 function isExpressionStructure(structure) {
