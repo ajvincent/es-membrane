@@ -58,7 +58,7 @@ it("getAugmentedStructure gets structures having type structures for types", () 
 
   expect(extendsStructure).toBeInstanceOf(TypeArgumentedTypeStructureImpl);
   if (extendsStructure instanceof TypeArgumentedTypeStructureImpl) {
-    expect(extendsStructure.objectType).toBe(LiteralTypeStructureImpl.get("WeakMap"));
+    expect(extendsStructure.objectType).withContext("extendsStructure.objectType").toBe(LiteralTypeStructureImpl.get("WeakMap"));
     expect(extendsStructure.childTypes[0]).toBe(LiteralTypeStructureImpl.get("K"));
     expect(extendsStructure.childTypes[1]).toBe(LiteralTypeStructureImpl.get("V"));
   }

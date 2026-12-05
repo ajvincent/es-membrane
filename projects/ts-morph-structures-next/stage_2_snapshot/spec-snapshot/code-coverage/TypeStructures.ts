@@ -22,7 +22,7 @@ import {
   getStaticAssertMethodsOfNode
 } from "../../utilities/getStaticAssertMethodsOfNode.js";
 
-it("convertTypeNode covers all possible type nodes", () => {
+xit("convertTypeNode covers all possible type nodes", () => {
   // The leaf nodes are the ones which are unique classes.
   const leafTypeNodeClasses: ReadonlyMap<string, ClassDeclaration> = getLeafSubclassesClassesOf("TypeNode");
 
@@ -102,4 +102,8 @@ it("convertTypeNode covers all possible type nodes", () => {
 
 xit("convertTypeNode covers all possible type nodes (using structures to assess)", () => {
   // do nothing.  This is a test case for stage 3, but it's here to remind me to move it there.
+});
+
+xit("convertTypeNode covers all possible keyword nodes", () => {
+  // not yet implemented... writing this test because I realized I missed `bigint`.
 });

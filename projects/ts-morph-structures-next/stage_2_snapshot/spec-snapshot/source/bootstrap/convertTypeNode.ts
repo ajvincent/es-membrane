@@ -38,7 +38,9 @@ import {
   StructureClassesMap
 } from "#stage_two/snapshot/source/internal-exports.js";
 
-import convertTypeNode from "#stage_two/snapshot/source/bootstrap/convertTypeNode.js";
+import {
+  convertTypeNode
+} from "#stage_two/snapshot/source/bootstrap/convertTypeNode.js";
 
 import type {
   NodeToStructureConsole
@@ -114,6 +116,7 @@ let A: string;
 
     stringSpec("any");
     stringSpec("boolean");
+    stringSpec("bigint");
     stringSpec("false");
     stringSpec("never");
     stringSpec("number");

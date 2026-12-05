@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { StructureKind, CodeBlockWriter, printStructure, Node, SyntaxKind, Structure, forEachStructureChild, Writers, ConstructorTypeNode, ModuleResolutionKind, ScriptTarget, ModuleKind, Project } from 'ts-morph';
+import { StructureKind, CodeBlockWriter, printStructure, Node, SyntaxKind, Structure, forEachStructureChild, Writers, ModuleResolutionKind, ScriptTarget, ModuleKind, Project } from 'ts-morph';
 import MultiMixinBuilder from 'mixin-decorators';
 import path from 'node:path';
 
@@ -2926,6 +2926,7 @@ TypeStructureClassesMap.set(TypeStructureKind.Union, UnionTypeStructureImpl);
 
 const LiteralKeywords = new Map([
     [SyntaxKind.AnyKeyword, "any"],
+    [SyntaxKind.BigIntKeyword, "bigint"],
     [SyntaxKind.BooleanKeyword, "boolean"],
     [SyntaxKind.FalseKeyword, "false"],
     /*
@@ -2933,11 +2934,12 @@ const LiteralKeywords = new Map([
     [SyntaxKind.JSDocUnknownType, "?"],
     */
     [SyntaxKind.NeverKeyword, "never"],
-    [SyntaxKind.NumberKeyword, "number"],
     [SyntaxKind.NullKeyword, "null"],
+    [SyntaxKind.NumberKeyword, "number"],
     [SyntaxKind.ObjectKeyword, "object"],
     [SyntaxKind.StringKeyword, "string"],
     [SyntaxKind.SymbolKeyword, "symbol"],
+    [SyntaxKind.ThisKeyword, "this"],
     [SyntaxKind.TrueKeyword, "true"],
     [SyntaxKind.UndefinedKeyword, "undefined"],
     [SyntaxKind.UnknownKeyword, "unknown"],
@@ -2956,152 +2958,173 @@ function convertTypeNode(typeNode, consoleTrap, subStructureResolver) {
     if (Node.isLiteralTypeNode(typeNode)) {
         typeNode = typeNode.getFirstChildOrThrow();
     }
-    {
-        const kind = typeNode.getKind();
-        const keyword = LiteralKeywords.get(kind);
-        if (keyword) {
-            return LiteralTypeStructureImpl.get(keyword);
+    const typeSyntaxKind = typeNode.getKind();
+    // Sometimes we get keywords such as BooleanKeyword or UnknownKeyword.  The nodes returning these
+    // are not TypeNode objects, but we deal with them as such anyway.
+    switch (typeSyntaxKind) {
+        case SyntaxKind.AnyKeyword:
+            return LiteralTypeStructureImpl.get("any");
+        case SyntaxKind.ArrayType: {
+            const childStructure = convertTypeNode(typeNode.getElementTypeNode(), consoleTrap, subStructureResolver);
+            if (!childStructure)
+                return null;
+            return new ArrayTypeStructureImpl(childStructure);
         }
-    }
-    if (Node.isNumericLiteral(typeNode)) {
-        return NumberTypeStructureImpl.get(typeNode.getLiteralValue());
-    }
-    if (Node.isThisTypeNode(typeNode))
-        return LiteralTypeStructureImpl.get("this");
-    if (Node.isStringLiteral(typeNode)) {
-        return StringTypeStructureImpl.get(typeNode.getLiteralText());
-    }
-    if (Node.isArrayTypeNode(typeNode)) {
-        const childStructure = convertTypeNode(typeNode.getElementTypeNode(), consoleTrap, subStructureResolver);
-        if (!childStructure)
-            return null;
-        return new ArrayTypeStructureImpl(childStructure);
-    }
-    if (Node.isConditionalTypeNode(typeNode)) {
-        return convertConditionalTypeNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isFunctionTypeNode(typeNode) ||
-        Node.isConstructorTypeNode(typeNode)) {
-        return convertFunctionTypeNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isIndexedAccessTypeNode(typeNode)) {
-        const objectType = convertTypeNode(typeNode.getObjectTypeNode(), consoleTrap, subStructureResolver);
-        if (!objectType)
-            return null;
-        const indexType = convertTypeNode(typeNode.getIndexTypeNode(), consoleTrap, subStructureResolver);
-        if (!indexType)
-            return null;
-        return new IndexedAccessTypeStructureImpl(objectType, indexType);
-    }
-    if (Node.isInferTypeNode(typeNode)) {
-        const declaration = typeNode.getTypeParameter();
-        const subStructure = convertTypeParameterNode(declaration, subStructureResolver);
-        if (!subStructure)
-            return null;
-        return new InferTypeStructureImpl(subStructure);
-    }
-    if (Node.isMappedTypeNode(typeNode)) {
-        return convertMappedTypeNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isParenthesizedTypeNode(typeNode)) {
-        const childStructure = convertTypeNode(typeNode.getTypeNode(), consoleTrap, subStructureResolver);
-        if (!childStructure)
-            return null;
-        return new ParenthesesTypeStructureImpl(childStructure);
-    }
-    // PrefixOperators
-    if (Node.isTypeOperatorTypeNode(typeNode)) {
-        return convertTypeOperatorNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isRestTypeNode(typeNode)) {
-        const structure = convertTypeNode(typeNode.getLastChildOrThrow(), consoleTrap, subStructureResolver);
-        if (!structure)
-            return null;
-        return prependPrefixOperator("...", structure);
-    }
-    if (Node.isTypeQuery(typeNode)) {
-        const structureMaybeString = composeQualifiedName(typeNode.getExprName());
-        const structure = typeof structureMaybeString === "string"
-            ? LiteralTypeStructureImpl.get(structureMaybeString)
-            : structureMaybeString;
-        return prependPrefixOperator("typeof", structure);
-    }
-    if (Node.isTemplateLiteralTypeNode(typeNode)) {
-        return convertTemplateLiteralTypeNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isTypeLiteral(typeNode)) {
-        return convertTypeLiteralNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isTypePredicate(typeNode)) {
-        const parameterNode = typeNode.getParameterNameNode();
-        let parameterName;
-        if (Node.isThisTypeNode(parameterNode)) {
-            parameterName = LiteralTypeStructureImpl.get("this");
+        case SyntaxKind.BigIntKeyword:
+            return LiteralTypeStructureImpl.get("bigint");
+        case SyntaxKind.BooleanKeyword:
+            return LiteralTypeStructureImpl.get("boolean");
+        case SyntaxKind.ConditionalType:
+            return convertConditionalTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.ConstructorType:
+            return convertFunctionTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.ExpressionWithTypeArguments: {
+            // class extends expressionWithTypeArguments
+            const expressionNode = typeNode;
+            const objectType = LiteralTypeStructureImpl.get(expressionNode.getExpression().getText());
+            const childTypeNodes = expressionNode.getTypeArguments();
+            if (childTypeNodes.length === 0)
+                return objectType;
+            const parentStructure = new TypeArgumentedTypeStructureImpl(objectType);
+            return convertAndAppendChildTypes(childTypeNodes, parentStructure, consoleTrap, subStructureResolver);
         }
-        else {
-            parameterName = LiteralTypeStructureImpl.get(parameterNode.getText());
+        case SyntaxKind.FalseKeyword:
+            return LiteralTypeStructureImpl.get("false");
+        case SyntaxKind.FunctionType:
+            return convertFunctionTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.ImportType:
+            return convertImportTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.IndexedAccessType: {
+            const indexedAccessNode = typeNode;
+            const objectType = convertTypeNode(indexedAccessNode.getObjectTypeNode(), consoleTrap, subStructureResolver);
+            if (!objectType)
+                return null;
+            const indexType = convertTypeNode(indexedAccessNode.getIndexTypeNode(), consoleTrap, subStructureResolver);
+            if (!indexType)
+                return null;
+            return new IndexedAccessTypeStructureImpl(objectType, indexType);
         }
-        const isType_node = typeNode.getTypeNode();
-        let isType_TypeStructure = null;
-        if (isType_node) {
-            isType_TypeStructure = convertTypeNode(isType_node, consoleTrap, subStructureResolver);
+        case SyntaxKind.InferType: {
+            const declaration = typeNode.getTypeParameter();
+            const subStructure = convertTypeParameterNode(declaration, subStructureResolver);
+            if (!subStructure)
+                return null;
+            return new InferTypeStructureImpl(subStructure);
         }
-        return new TypePredicateTypeStructureImpl(typeNode.hasAssertsModifier(), parameterName, isType_TypeStructure);
-    }
-    if (Node.isImportTypeNode(typeNode)) {
-        return convertImportTypeNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isNamedTupleMember(typeNode)) {
-        return convertNamedTupleMemberNode(typeNode, consoleTrap, subStructureResolver);
-    }
-    if (Node.isOptionalTypeNode(typeNode)) {
-        const childTypeNode = convertTypeNode(typeNode.getTypeNode(), consoleTrap, subStructureResolver);
-        if (!childTypeNode)
+        case SyntaxKind.IntersectionType: {
+            const parentStructure = new IntersectionTypeStructureImpl();
+            return convertAndAppendChildTypes(typeNode.getTypeNodes(), parentStructure, consoleTrap, subStructureResolver);
+        }
+        /*
+        case SyntaxKind.JSDocAllType:
+          return LiteralTypeStructureImpl.get("*");
+        case SyntaxKind.JSDocUnknownType:
+          return LiteralTypeStructureImpl.get("?");
+        */
+        case SyntaxKind.MappedType:
+            return convertMappedTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.NamedTupleMember:
+            return convertNamedTupleMemberNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.NeverKeyword:
+            return LiteralTypeStructureImpl.get("never");
+        case SyntaxKind.NumberKeyword:
+            return LiteralTypeStructureImpl.get("number");
+        case SyntaxKind.NumericLiteral:
+            return NumberTypeStructureImpl.get(typeNode.getLiteralValue());
+        case SyntaxKind.NullKeyword:
+            return LiteralTypeStructureImpl.get("null");
+        case SyntaxKind.ObjectKeyword:
+            return LiteralTypeStructureImpl.get("object");
+        case SyntaxKind.OptionalType: {
+            const childTypeNode = convertTypeNode(typeNode.getTypeNode(), consoleTrap, subStructureResolver);
+            if (!childTypeNode)
+                return null;
+            return new OptionalTypeStructureImpl(childTypeNode);
+        }
+        case SyntaxKind.ParenthesizedType: {
+            const childStructure = convertTypeNode(typeNode.getTypeNode(), consoleTrap, subStructureResolver);
+            if (!childStructure)
+                return null;
+            return new ParenthesesTypeStructureImpl(childStructure);
+        }
+        case SyntaxKind.StringKeyword:
+            return LiteralTypeStructureImpl.get("string");
+        case SyntaxKind.StringLiteral:
+            return StringTypeStructureImpl.get(typeNode.getLiteralText());
+        case SyntaxKind.SymbolKeyword:
+            return LiteralTypeStructureImpl.get("symbol");
+        case SyntaxKind.RestType: {
+            const structure = convertTypeNode(typeNode.getLastChildOrThrow(), consoleTrap, subStructureResolver);
+            if (!structure)
+                return null;
+            return prependPrefixOperator("...", structure);
+        }
+        case SyntaxKind.TemplateLiteralType:
+            return convertTemplateLiteralTypeNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.ThisType:
+            return LiteralTypeStructureImpl.get("this");
+        case SyntaxKind.TrueKeyword:
+            return LiteralTypeStructureImpl.get("true");
+        case SyntaxKind.TupleType: {
+            const parentStructure = new TupleTypeStructureImpl();
+            return convertAndAppendChildTypes(typeNode.getElements(), parentStructure, consoleTrap, subStructureResolver);
+        }
+        case SyntaxKind.TypeLiteral:
+            return convertTypeElementMemberedNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.TypeOperator:
+            return convertTypeOperatorNode(typeNode, consoleTrap, subStructureResolver);
+        case SyntaxKind.TypePredicate: {
+            const predicateNode = typeNode;
+            const parameterNode = predicateNode.getParameterNameNode();
+            let parameterName;
+            if (Node.isThisTypeNode(parameterNode)) {
+                parameterName = LiteralTypeStructureImpl.get("this");
+            }
+            else {
+                parameterName = LiteralTypeStructureImpl.get(parameterNode.getText());
+            }
+            const isType_node = predicateNode.getTypeNode();
+            let isType_TypeStructure = null;
+            if (isType_node) {
+                isType_TypeStructure = convertTypeNode(isType_node, consoleTrap, subStructureResolver);
+            }
+            return new TypePredicateTypeStructureImpl(predicateNode.hasAssertsModifier(), parameterName, isType_TypeStructure);
+        }
+        case SyntaxKind.TypeQuery: {
+            const structureMaybeString = composeQualifiedName(typeNode.getExprName());
+            const structure = typeof structureMaybeString === "string"
+                ? LiteralTypeStructureImpl.get(structureMaybeString)
+                : structureMaybeString;
+            return prependPrefixOperator("typeof", structure);
+        }
+        case SyntaxKind.TypeReference: {
+            // identifiers, type-argumented type nodes
+            const refNode = typeNode;
+            const objectTypeMaybeString = composeQualifiedName(refNode.getTypeName());
+            const objectType = typeof objectTypeMaybeString === "string"
+                ? LiteralTypeStructureImpl.get(objectTypeMaybeString)
+                : objectTypeMaybeString;
+            const childTypeNodes = refNode.getTypeArguments();
+            if (childTypeNodes.length === 0) {
+                return objectType;
+            }
+            const parentStructure = new TypeArgumentedTypeStructureImpl(objectType);
+            return convertAndAppendChildTypes(childTypeNodes, parentStructure, consoleTrap, subStructureResolver);
+        }
+        case SyntaxKind.UndefinedKeyword:
+            return LiteralTypeStructureImpl.get("undefined");
+        case SyntaxKind.UnionType: {
+            const parentStructure = new UnionTypeStructureImpl();
+            return convertAndAppendChildTypes(typeNode.getTypeNodes(), parentStructure, consoleTrap, subStructureResolver);
+        }
+        case SyntaxKind.UnknownKeyword:
+            return LiteralTypeStructureImpl.get("unknown");
+        case SyntaxKind.VoidKeyword:
+            return LiteralTypeStructureImpl.get("void");
+        default:
+            reportConversionFailure("unsupported type node", typeNode, typeNode, consoleTrap);
             return null;
-        return new OptionalTypeStructureImpl(childTypeNode);
     }
-    // Type nodes with generic type node children, based on a type.
-    let childTypeNodes = [], parentStructure;
-    if (Node.isUnionTypeNode(typeNode)) {
-        parentStructure = new UnionTypeStructureImpl();
-        childTypeNodes = typeNode.getTypeNodes();
-    }
-    else if (Node.isIntersectionTypeNode(typeNode)) {
-        parentStructure = new IntersectionTypeStructureImpl();
-        childTypeNodes = typeNode.getTypeNodes();
-    }
-    else if (Node.isTupleTypeNode(typeNode)) {
-        parentStructure = new TupleTypeStructureImpl();
-        childTypeNodes = typeNode.getElements();
-    }
-    // class extends expressionWithTypeArguments
-    else if (Node.isExpressionWithTypeArguments(typeNode)) {
-        const expression = typeNode.getExpression();
-        const objectType = LiteralTypeStructureImpl.get(expression.getText());
-        childTypeNodes = typeNode.getTypeArguments();
-        if (childTypeNodes.length === 0)
-            return objectType;
-        parentStructure = new TypeArgumentedTypeStructureImpl(objectType);
-    }
-    // identifiers, type-argumented type nodes
-    else if (Node.isTypeReference(typeNode)) {
-        const objectTypeMaybeString = composeQualifiedName(typeNode.getTypeName());
-        const objectType = typeof objectTypeMaybeString === "string"
-            ? LiteralTypeStructureImpl.get(objectTypeMaybeString)
-            : objectTypeMaybeString;
-        childTypeNodes = typeNode.getTypeArguments();
-        if (childTypeNodes.length === 0) {
-            return objectType;
-        }
-        childTypeNodes = typeNode.getTypeArguments();
-        parentStructure = new TypeArgumentedTypeStructureImpl(objectType);
-    }
-    if (parentStructure) {
-        const success = convertAndAppendChildTypes(childTypeNodes, parentStructure.childTypes, consoleTrap, subStructureResolver);
-        return success ? parentStructure : null;
-    }
-    reportConversionFailure("unsupported type node", typeNode, typeNode, consoleTrap);
-    return null;
 }
 function convertConditionalTypeNode(condition, consoleTrap, subStructureResolver) {
     const checkType = convertTypeNode(condition.getCheckType(), consoleTrap, subStructureResolver);
@@ -3160,7 +3183,7 @@ function convertFunctionTypeNode(typeNode, consoleTrap, subStructureResolver) {
     }
     const functionContext = {
         name: undefined,
-        isConstructor: typeNode instanceof ConstructorTypeNode,
+        isConstructor: typeNode.getKind() === SyntaxKind.ConstructorType,
         typeParameters: typeParameterStructures,
         parameters: parameterStructures,
         restParameter,
@@ -3288,7 +3311,7 @@ function convertTemplateLiteralTypeNode(templateNode, consoleTrap, subStructureR
     }
     return new TemplateLiteralTypeStructureImpl(headText, spans);
 }
-function convertTypeLiteralNode(memberedTypeNode, consoleTrap, subStructureResolver) {
+function convertTypeElementMemberedNode(memberedTypeNode, consoleTrap, subStructureResolver) {
     const structure = new MemberedObjectTypeStructureImpl();
     const members = memberedTypeNode.getMembers();
     for (const member of members) {
@@ -3370,8 +3393,7 @@ function convertImportTypeNode(importTypeNode, consoleTrap, subStructureResolver
         qualifier = null;
     }
     const importTypeStructure = new ImportTypeStructureImpl(argStructure, attrs, qualifier, []);
-    const success = convertAndAppendChildTypes(importTypeNode.getTypeArguments(), importTypeStructure.childTypes, consoleTrap, subStructureResolver);
-    return success ? importTypeStructure : null;
+    return convertAndAppendChildTypes(importTypeNode.getTypeArguments(), importTypeStructure, consoleTrap, subStructureResolver);
 }
 function prependPrefixOperator(operator, typeStructure) {
     if (typeStructure instanceof PrefixOperatorsTypeStructureImpl) {
@@ -3400,15 +3422,16 @@ function convertNamedTupleMemberNode(typeNode, consoleTrap, subStructureResolver
     }
     return node;
 }
-function convertAndAppendChildTypes(childTypeNodes, elements, consoleTrap, subStructureResolver) {
-    return childTypeNodes.every((typeNode) => {
+function convertAndAppendChildTypes(childTypeNodes, structureWithChildren, consoleTrap, subStructureResolver) {
+    const success = childTypeNodes.every((typeNode) => {
         const childStructure = convertTypeNode(typeNode, consoleTrap, subStructureResolver);
         if (childStructure) {
-            elements.push(childStructure);
+            structureWithChildren.childTypes.push(childStructure);
             return true;
         }
         return false;
     });
+    return success ? structureWithChildren : null;
 }
 function reportConversionFailure(prefixMessage, failingNode, failingTypeNode, consoleTrap) {
     const pos = failingNode.getPos();

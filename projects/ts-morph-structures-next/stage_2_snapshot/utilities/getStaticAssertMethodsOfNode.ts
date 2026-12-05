@@ -20,7 +20,7 @@ export function getStaticAssertMethodsOfNode(
 ): ReadonlyMap<string, string>
 {
   // Get the list of methods returning type nodes.
-  /* key: name of static method of Node.  value: class name in tS_MORPH_D */
+  /* key: name of static method of Node.  value: class name in TS_MORPH_D */
   const staticAssertMethods = new Map<string, string>;
   const nodeClass: ClassDeclarationImpl = getAugmentedStructure(
     TS_MORPH_D.getClassOrThrow("Node"), VoidNodeToStructureConsole, true, StructureKind.Class

@@ -20,7 +20,9 @@ import {
 
 import buildTypesForStructures from "./buildTypesForStructures.js";
 
-import convertTypeNode from "./convertTypeNode.js";
+import {
+  convertTypeNode
+} from "./convertTypeNode.js";
 
 import type {
   ConversionFailureMessage,
