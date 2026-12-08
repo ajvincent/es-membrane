@@ -1,15 +1,16 @@
 import {
-  type Expression,
+  ClassDeclaration,
   type FunctionDeclaration,
-  Node,
   type Statement,
   SyntaxKind,
   type SourceFile,
-  type ClassDeclaration,
+  TypeReferenceNode,
+  SwitchStatement,
 } from "ts-morph";
 
 import {
   getLeafSubclassesClassesOf,
+  TS_MORPH_D,
 } from "#utilities/source/ts-morph-d-file.js";
 
 import getTS_SourceFile from "#utilities/source/getTS_SourceFile.js";
@@ -18,85 +19,48 @@ import {
   stageDir
 } from "../../pre-build/constants.js";
 
-import {
-  getStaticAssertMethodsOfNode
-} from "../../utilities/getStaticAssertMethodsOfNode.js";
 
-xit("convertTypeNode covers all possible type nodes", () => {
+it("convertTypeNode covers all possible type nodes", () => {
+  type SyntaxKindProperty = `SyntaxKind.${string}`;
+
   // The leaf nodes are the ones which are unique classes.
   const leafTypeNodeClasses: ReadonlyMap<string, ClassDeclaration> = getLeafSubclassesClassesOf("TypeNode");
+  const SyntaxKindSet = new Set<SyntaxKindProperty>;
 
-  // Get the list of methods returning type nodes.
-  /* key: name of static method of Node.  value: class name in leafTypeNodeClasses */
-  const staticAssertMethods: ReadonlyMap<string, string> = getStaticAssertMethodsOfNode(leafTypeNodeClasses);
+  const classProperties = TS_MORPH_D.getInterfaceOrThrow("ImplementedKindToNodeMappings").getProperties();
+  classProperties.forEach(classProp => {
+    const reference: TypeReferenceNode = classProp.getTypeNodeOrThrow().asKindOrThrow(SyntaxKind.TypeReference);
+    const className: string = reference.getTypeName().getText();
+    if (leafTypeNodeClasses.has(className) === false)
+      return;
 
-  // these are the static methods of Node that convertTypeNode should be calling.
-  const expectedMethodsOfNode = new Set<string>(staticAssertMethods.keys());
+    const computedName = classProp.getNameNode().asKindOrThrow(SyntaxKind.ComputedPropertyName);
+    const expression = computedName.getExpression().asKindOrThrow(SyntaxKind.PropertyAccessExpression);
+    const expressionFullName = expression.getFullText() as SyntaxKindProperty;
 
-  // these are the static methods of Node that convertTypeNode actually calls.
-  const foundMethodsOfNode = new Set<string>;
+    SyntaxKindSet.add(expressionFullName);
+  });
+
+  let switchStmt: SwitchStatement;
   {
     const CONVERT_FILE: SourceFile = getTS_SourceFile(stageDir, "snapshot/source/bootstrap/convertTypeNode.ts");
     const fnNode: FunctionDeclaration = CONVERT_FILE.getFunctionOrThrow("convertTypeNode");
     const fnStatements: Statement[] = Array.from(fnNode.getStatements());
-
-    const expressionsQueue: Expression[] = [];
-
-    for (const statement of fnStatements) {
-      if (Node.isIfStatement(statement)) {
-        if (Node.isIfStatement(statement.getElseStatement())) {
-          fnStatements.push(statement.getElseStatement()!);
-        }
-
-        const expression: Expression = statement.getExpression();
-        expressionsQueue.push(expression);
-      }
-    }
-
-    for (const expression of expressionsQueue) {
-      switch (expression.getKind()) {
-        case SyntaxKind.CallExpression: {
-          const callExpression = expression.asKindOrThrow(SyntaxKind.CallExpression);
-          const outerExpr = callExpression.getExpressionIfKind(SyntaxKind.PropertyAccessExpression);
-          if (!outerExpr)
-            continue;
-          const innerExpr = outerExpr.getExpressionIfKind(SyntaxKind.Identifier);
-          if (!innerExpr || innerExpr.getText() !== "Node")
-            continue;
-
-          foundMethodsOfNode.add(outerExpr.getName());
-          break;
-        }
-
-        case SyntaxKind.BinaryExpression: {
-          const binExpression = expression.asKindOrThrow(SyntaxKind.BinaryExpression);
-          expressionsQueue.push(binExpression.getLeft(), binExpression.getRight());
-          break;
-        }
-
-        case SyntaxKind.Identifier:
-          break;
-
-        default:
-          throw new Error("unknown expression kind: " + expression.getKindName() + " at " + expression.getStartLineNumber());
-      }
-    }
+    switchStmt = fnStatements.at(-1)!.asKindOrThrow(SyntaxKind.SwitchStatement);
   }
 
-  const missedMethodsOfNode = Array.from(expectedMethodsOfNode.difference(foundMethodsOfNode));
-  missedMethodsOfNode.sort();
-  expect(missedMethodsOfNode).toEqual([
-    "isJSDocAllType", /* "*" */
-    "isJSDocFunctionType",
-    "isJSDocNamepathType",
-    "isJSDocNonNullableType",
-    "isJSDocNullableType",
-    "isJSDocOptionalType",
-    "isJSDocSignature",
-    "isJSDocTypeExpression",
-    "isJSDocTypeLiteral",
-    "isJSDocUnknownType", /* "?" */
-    "isJSDocVariadicType",
+  const clauses = switchStmt.getClauses();
+
+  for (const clause of clauses) {
+    if (clause.getKind() === SyntaxKind.DefaultClause)
+      continue;
+    const expression = clause.asKindOrThrow(SyntaxKind.CaseClause).getExpression();
+    const expressionFullName = expression.getFullText().trim() as SyntaxKindProperty;
+    SyntaxKindSet.delete(expressionFullName);
+  }
+
+  expect(Array.from(SyntaxKindSet).toSorted()).toEqual([
+    "SyntaxKind.LiteralType", // this is handled before the switch statement
   ]);
 });
 

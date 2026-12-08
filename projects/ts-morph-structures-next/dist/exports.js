@@ -3121,6 +3121,19 @@ function convertTypeNode(typeNode, consoleTrap, subStructureResolver) {
             return LiteralTypeStructureImpl.get("unknown");
         case SyntaxKind.VoidKeyword:
             return LiteralTypeStructureImpl.get("void");
+        // unsupported types mentioned earlier
+        case SyntaxKind.JSDocAllType:
+        case SyntaxKind.JSDocFunctionType:
+        case SyntaxKind.JSDocNamepathType:
+        case SyntaxKind.JSDocNonNullableType:
+        case SyntaxKind.JSDocNullableType:
+        case SyntaxKind.JSDocOptionalType:
+        case SyntaxKind.JSDocSignature:
+        case SyntaxKind.JSDocTypeExpression:
+        case SyntaxKind.JSDocTypeLiteral:
+        case SyntaxKind.JSDocUnknownType:
+        case SyntaxKind.JSDocVariadicType:
+        // fall through
         default:
             reportConversionFailure("unsupported type node", typeNode, typeNode, consoleTrap);
             return null;
