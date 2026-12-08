@@ -21,7 +21,7 @@ import {
   getTypeAugmentedStructure,
   type SourceFileImpl,
   LiteralTypeStructureImpl,
-} from "#stage_one/snapshot/dist/exports.js";
+} from "#stage_one/snapshot/source/exports.js";
 
 import {
   pathToModule

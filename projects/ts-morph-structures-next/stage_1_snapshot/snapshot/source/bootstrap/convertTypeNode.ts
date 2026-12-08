@@ -60,6 +60,7 @@ import type {
 
 const LiteralKeywords: ReadonlyMap<SyntaxKind, string> = new Map([
   [SyntaxKind.AnyKeyword, "any"],
+  [SyntaxKind.BigIntKeyword, "bigint"],
   [SyntaxKind.BooleanKeyword, "boolean"],
   [SyntaxKind.FalseKeyword, "false"],
   [SyntaxKind.NeverKeyword, "never"],

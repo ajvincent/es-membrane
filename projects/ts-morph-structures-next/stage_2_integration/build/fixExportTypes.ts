@@ -35,7 +35,7 @@ import {
   type StructureImpls,
   TypeStructureKind,
   type TypeStructures,
-} from "#stage_one/snapshot/dist/exports.js";
+} from "#stage_one/snapshot/source/exports.js";
 
 import {
   stageDir
