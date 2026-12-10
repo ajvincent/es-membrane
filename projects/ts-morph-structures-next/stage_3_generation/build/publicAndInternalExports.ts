@@ -100,6 +100,15 @@ function definePublicExports(): void
   });
 
   publicExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/structures/expression/ExpressionStructures.ts"),
+    exportNames: [
+      "ExpressionStructures",
+    ],
+    isDefaultExport: false,
+    isType: true
+  });
+
+  publicExports.addExports({
     pathToExportedModule: pathToModule(distDir, "source/structures/statement/AugmentedStatements.ts"),
     exportNames: ["AugmentedStatementStructures", "AugmentedStatementedStructures"], // export all the union types
     isDefaultExport: false,

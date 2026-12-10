@@ -5,16 +5,18 @@ import type {
 export enum ExpressionStructureKind {
   UnknownString = 1001000000 - 1,
   QualifiedName = 1001000000,
+  Literal,
   Call, // ordering is not final
   Parentheses,
   TypeArgumented,
-  ArrayLiteral,
+  Array,
   Function,
   Primitive,
   Unary,
   Binary,
   Ternary,
-  ObjectLiteral,
+  Object,
+  Template,
 }
 
 export interface KindedExpressionStructure<

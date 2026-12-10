@@ -82,16 +82,18 @@ declare enum ClassSupportsStatementsFlags {
 declare enum ExpressionStructureKind {
   UnknownString = 1000999999,
   QualifiedName = 1001000000,
-  Call = 1001000001,
-  Parentheses = 1001000002,
-  TypeArgumented = 1001000003,
-  ArrayLiteral = 1001000004,
-  Function = 1001000005,
-  Primitive = 1001000006,
-  Unary = 1001000007,
-  Binary = 1001000008,
-  Ternary = 1001000009,
-  ObjectLiteral = 1001000010,
+  Literal = 1001000001,
+  Call = 1001000002,
+  Parentheses = 1001000003,
+  TypeArgumented = 1001000004,
+  Array = 1001000005,
+  Function = 1001000006,
+  Primitive = 1001000007,
+  Unary = 1001000008,
+  Binary = 1001000009,
+  Ternary = 1001000010,
+  Object = 1001000011,
+  Template = 1001000012,
 }
 
 declare enum FunctionWriterStyle {
@@ -186,7 +188,7 @@ type ClassMemberStructureImpls =
   | MethodDeclarationImpl
   | PropertyDeclarationImpl
   | SetAccessorDeclarationImpl;
-type ExpressionStructures = UnknownStringExpressionImpl;
+type ExpressionStructures = LiteralExpressionImpl | UnknownStringExpressionImpl;
 type InterfaceMemberStructureImpls = TypeElementMemberStructureImpls;
 type JsxStructureImpls =
   | JsxAttributeImpl
@@ -4010,6 +4012,15 @@ declare class UnknownWriterStatementImpl
 //#region expression structure classes
 
 /** For unparsed strings the user provides.  You should never need to construct these manually. */
+declare class LiteralExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.Literal> {
+  readonly kind = ExpressionStructureKind.Literal;
+  value: bigint | boolean | number | string;
+  constructor(value: bigint | boolean | number | string);
+  static clone(other: LiteralExpressionImpl): LiteralExpressionImpl;
+  protected [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
+}
+
+/** For unparsed strings the user provides.  You should never need to construct these manually. */
 declare class UnknownStringExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.UnknownString> {
   readonly kind = ExpressionStructureKind.UnknownString;
   readonly value: string;
@@ -4062,6 +4073,7 @@ export {
   JsxSpreadAttributeImpl,
   KeywordStatementEnum,
   KeywordStatementImpl,
+  LiteralExpressionImpl,
   LiteralTypeStructureImpl,
   MappedTypeStructureImpl,
   MemberedObjectTypeStructureImpl,
@@ -4156,6 +4168,7 @@ export type {
   ExportDeclarationStructureClassIfc,
   ExportSpecifierStructureClassIfc,
   ExportableNodeStructureClassIfc,
+  ExpressionStructures,
   FunctionDeclarationOverloadStructureClassIfc,
   FunctionDeclarationStructureClassIfc,
   FunctionTypeContext,
