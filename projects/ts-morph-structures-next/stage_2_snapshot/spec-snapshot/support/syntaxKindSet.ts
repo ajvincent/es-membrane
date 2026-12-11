@@ -1,4 +1,29 @@
+import assert from "node:assert/strict";
+
+import {
+  StructureKind,
+  SyntaxKind,
+} from "ts-morph";
+
+import type {
+  ClassDeclaration,
+  FunctionDeclaration,
+  ModuleDeclaration,
+  Statement,
+  SwitchStatement,
+  SourceFile,
+  TypeAliasDeclaration,
+  TypeReferenceNode,
+} from "ts-morph";
+
 import getTS_SourceFile from "#utilities/source/getTS_SourceFile.js";
+
+import {
+  TypeAliasDeclarationImpl,
+  TypeStructureKind,
+  VoidNodeToStructureConsole,
+  getAugmentedStructure,
+} from "#stage_two/snapshot/source/exports.js";
 
 import {
   getLeafSubclassesClassesOf,
@@ -6,21 +31,16 @@ import {
 } from "#utilities/source/ts-morph-d-file.js";
 
 import {
-  SyntaxKind,
-} from "ts-morph";
-
-import type {
-  ClassDeclaration,
-  FunctionDeclaration,
-  Statement,
-  SwitchStatement,
-  SourceFile,
-  TypeReferenceNode,
-} from "ts-morph";
+  TYPESCRIPT_D_FILE
+} from "#utilities/source/typescript-d-file.js";
 
 import {
   stageDir
 } from "../../pre-build/constants.js";
+
+import {
+  serializeWriter
+} from "./serializeWriter.js";
 
 export type SyntaxKindProperty = `SyntaxKind.${string}`;
 
@@ -35,6 +55,18 @@ export function getUnusedSyntaxKinds(
   removeUsedSyntaxKinds(syntaxKindSet, switchStmt);
 
   return syntaxKindSet;
+}
+
+export function getUnusedKeywords(
+  relativeFilePath: string,
+  functionName: string,
+): ReadonlySet<SyntaxKindProperty>
+{
+  const keywordsSet: Set<SyntaxKindProperty> = getKeywordSyntaxKinds();
+  const switchStmt: SwitchStatement = extractSwitchStatement(relativeFilePath, functionName);
+  removeUsedSyntaxKinds(keywordsSet, switchStmt);
+
+  return keywordsSet;
 }
 
 function getSyntaxKindSet(
@@ -59,6 +91,30 @@ function getSyntaxKindSet(
   });
 
   return syntaxKindSet;
+}
+
+function getKeywordSyntaxKinds(): Set<SyntaxKindProperty> {
+  const namespaceDecl: ModuleDeclaration = TYPESCRIPT_D_FILE.getStatementByKindOrThrow(SyntaxKind.ModuleDeclaration);
+  const keywordAlias: TypeAliasDeclaration = namespaceDecl.getStatement(
+    s => s.asKind(SyntaxKind.TypeAliasDeclaration)?.getName() === "KeywordSyntaxKind"
+  )!.asKindOrThrow(SyntaxKind.TypeAliasDeclaration);
+
+  const structure: TypeAliasDeclarationImpl = getAugmentedStructure(
+    keywordAlias, VoidNodeToStructureConsole, true, StructureKind.TypeAlias
+  ).rootStructure;
+
+  const { typeStructure: unionType } = structure;
+  assert(unionType.kind === TypeStructureKind.Union);
+
+  const { childTypes } = unionType;
+  const syntaxKinds: readonly SyntaxKindProperty[] = childTypes.map(c => {
+    assert(c.kind === TypeStructureKind.QualifiedName);
+    const contents = serializeWriter(c.writerFunction);
+    assert(contents.startsWith("SyntaxKind."));
+    return contents as SyntaxKindProperty;
+  });
+
+  return new Set(syntaxKinds);
 }
 
 function extractSwitchStatement(
