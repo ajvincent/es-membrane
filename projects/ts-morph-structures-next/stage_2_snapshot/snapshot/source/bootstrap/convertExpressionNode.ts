@@ -30,7 +30,8 @@ export function convertExpressionNode(
       );
     case SyntaxKind.TrueKeyword:
       return new LiteralExpressionImpl(true);
-  }
 
-  return undefined;
+    default:
+      return undefined;
+  }
 }

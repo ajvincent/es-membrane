@@ -29,7 +29,8 @@ export function convertExpressionNode(
       return new LiteralExpressionImpl((node as StringLiteral).getLiteralValue());
     case SyntaxKind.TrueKeyword:
       return new LiteralExpressionImpl(true);
-  }
 
-  return undefined;
+    default:
+      return undefined;
+  }
 }
