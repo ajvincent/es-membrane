@@ -9,7 +9,7 @@ it("convertExpressionNode covers all possible expression nodes", () => {
     "Expression", "snapshot/source/bootstrap/convertExpressionNode.ts", "convertExpressionNode"
   );
 
-  expect(Array.from(syntaxKindSet).toSorted()).toEqual([
+  const expectedKindSet: ReadonlySet<SyntaxKindProperty> = new Set([
     "SyntaxKind.ArrayLiteralExpression",
     "SyntaxKind.ArrowFunction",
     "SyntaxKind.AsExpression",
@@ -52,6 +52,9 @@ it("convertExpressionNode covers all possible expression nodes", () => {
     "SyntaxKind.VoidExpression",
     "SyntaxKind.YieldExpression",
   ]);
+
+  expect(Array.from(syntaxKindSet.difference(expectedKindSet)).toSorted()).toEqual([]);
+  expect(Array.from(expectedKindSet.difference(syntaxKindSet)).toSorted()).toEqual([]);
 });
 
 xit("convertExpressionNode covers all possible expressions nodes (using structures to assess)", () => {
