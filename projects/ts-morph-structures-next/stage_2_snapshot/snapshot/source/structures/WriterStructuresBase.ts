@@ -1,4 +1,8 @@
-import type { CodeBlockWriter, WriterFunction } from "ts-morph";
+import { CodeBlockWriter, type WriterFunction } from "ts-morph";
+
+import { REPLACE_WRITER_WITH_STRING } from "../base/symbolKeys.js";
+
+import { stringOrWriterFunction } from "../types/stringOrWriterFunction.js";
 
 export const WRITER_FUNCTION_KEY = Symbol("writerFunction");
 export const DEREGISTER_WRITER = Symbol("deregister writerFunction");
@@ -22,15 +26,6 @@ export abstract class WriterStructuresBase {
   constructor() {
     WriterStructuresBase.#writerToStructureMap.set(this.writerFunction, this);
   }
-
-  /** @internal */
-  public [DEREGISTER_WRITER](): void {
-    WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
-  }
-
-  /** @internal */
-  protected abstract [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
-
   /**
    * Write a start token, invoke a block, and write the end token, in that order.
    * @param writer - the code block writer.
@@ -57,4 +52,24 @@ export abstract class WriterStructuresBase {
     if (newLine) writer.newLine();
     writer.write(endToken);
   }
+
+  protected static [REPLACE_WRITER_WITH_STRING](
+    value: stringOrWriterFunction,
+  ): string {
+    if (typeof value === "function") {
+      const writer = new CodeBlockWriter();
+      value(writer);
+      return writer.toString();
+    }
+
+    return value;
+  }
+
+  /** @internal */
+  public [DEREGISTER_WRITER](): void {
+    WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
+  }
+
+  /** @internal */
+  protected abstract [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
 }

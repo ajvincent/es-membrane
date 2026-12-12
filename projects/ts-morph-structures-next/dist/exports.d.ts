@@ -1565,9 +1565,6 @@ declare abstract class StatementStructuresBase<
   /** @internal */
   [STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures>;
   [GET_OUTER_TYPE](): stringOrWriterFunction;
-  protected static [REPLACE_WRITER_WITH_STRING](
-    value: stringOrWriterFunction,
-  ): string;
 }
 
 declare abstract class StatementWithTrivia<
@@ -1788,10 +1785,6 @@ declare abstract class WriterStructuresBase {
   static getWriterStructureForCallback(
     writer: WriterFunction,
   ): WriterStructuresBase | undefined;
-  /** @internal */
-  [DEREGISTER_WRITER](): void;
-  /** @internal */
-  protected abstract [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
   /**
    * Write a start token, invoke a block, and write the end token, in that order.
    * @param writer - the code block writer.
@@ -1810,6 +1803,13 @@ declare abstract class WriterStructuresBase {
     indent: boolean,
     block: () => void,
   ): void;
+  protected static [REPLACE_WRITER_WITH_STRING](
+    value: stringOrWriterFunction,
+  ): string;
+  /** @internal */
+  [DEREGISTER_WRITER](): void;
+  /** @internal */
+  protected abstract [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
 }
 
 //#region structure classes

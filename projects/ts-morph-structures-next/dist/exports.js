@@ -243,10 +243,6 @@ class WriterStructuresBase {
     constructor() {
         WriterStructuresBase.#writerToStructureMap.set(this.writerFunction, this);
     }
-    /** @internal */
-    [DEREGISTER_WRITER]() {
-        WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
-    }
     /**
      * Write a start token, invoke a block, and write the end token, in that order.
      * @param writer - the code block writer.
@@ -269,6 +265,18 @@ class WriterStructuresBase {
         if (newLine)
             writer.newLine();
         writer.write(endToken);
+    }
+    static [REPLACE_WRITER_WITH_STRING](value) {
+        if (typeof value === "function") {
+            const writer = new CodeBlockWriter();
+            value(writer);
+            return writer.toString();
+        }
+        return value;
+    }
+    /** @internal */
+    [DEREGISTER_WRITER]() {
+        WriterStructuresBase.#writerToStructureMap.delete(this.writerFunction);
     }
 }
 
@@ -753,17 +761,11 @@ class ShadowArrayImpl {
 
 class StatementStructuresBase extends WriterStructuresBase {
     /** @internal */
-    *[STRUCTURE_CHILDREN]() { }
+    *[STRUCTURE_CHILDREN]() {
+        // this is the base class, so do nothing here
+    }
     [GET_OUTER_TYPE]() {
         return this.writerFunction;
-    }
-    static [REPLACE_WRITER_WITH_STRING](value) {
-        if (typeof value === "function") {
-            const writer = new CodeBlockWriter();
-            value(writer);
-            return writer.toString();
-        }
-        return value;
     }
 }
 

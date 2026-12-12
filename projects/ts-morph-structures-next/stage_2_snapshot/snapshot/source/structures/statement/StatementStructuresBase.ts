@@ -1,13 +1,9 @@
-import { CodeBlockWriter } from "ts-morph";
-
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
 
 import {
   GET_OUTER_TYPE,
   type InnerTypeElement,
 } from "../../array-utilities/ShadowArrayImpl.js";
-
-import { REPLACE_WRITER_WITH_STRING } from "../../base/symbolKeys.js";
 
 import {
   StatementStructureKind,
@@ -31,21 +27,11 @@ export abstract class StatementStructuresBase<
   public abstract readonly kind: Kind;
 
   /** @internal */
-  public *[STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures> {}
+  public *[STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures> {
+    // this is the base class, so do nothing here
+  }
 
   public [GET_OUTER_TYPE](): stringOrWriterFunction {
     return this.writerFunction;
-  }
-
-  protected static [REPLACE_WRITER_WITH_STRING](
-    value: stringOrWriterFunction,
-  ): string {
-    if (typeof value === "function") {
-      const writer = new CodeBlockWriter();
-      value(writer);
-      return writer.toString();
-    }
-
-    return value;
   }
 }
