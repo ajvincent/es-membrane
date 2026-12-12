@@ -70,6 +70,14 @@ function getQualifiedNameSequence(node: PropertyAccessExpression): string[] {
       collectedNames.push((leftHand as Identifier).getText());
       break;
 
+    case SyntaxKind.SuperKeyword:
+      collectedNames.push("super");
+      break;
+
+    case SyntaxKind.ThisKeyword:
+      collectedNames.push("this");
+      break;
+
     default:
       throw new Error(
         "unknown syntax kind: " +
@@ -79,6 +87,7 @@ function getQualifiedNameSequence(node: PropertyAccessExpression): string[] {
       );
   }
 
-  collectedNames.push(node.getName());
+  const tailName = node.getName();
+  if (tailName) collectedNames.push(tailName);
   return collectedNames;
 }

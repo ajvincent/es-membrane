@@ -12,6 +12,7 @@ import {
 
 import {
   LiteralExpressionImpl,
+  QualifiedNameExpressionImpl,
   type ExpressionStructures,
 } from "#stage_two/snapshot/source/exports.js";
 
@@ -40,6 +41,10 @@ describe("ExpressionStructure implementations:", () => {
     expect(
       ExpressionStructureBase.getWriterStructureForCallback(structure.writerFunction)
     ).toBe(structure);
+
+    expect(
+      serializeWriter(cloneStructure.writerFunction)
+    ).toEqual(serializeWriter(structure.writerFunction));
   }
 
   describe("LiteralExpressionImpl", () => {
@@ -84,13 +89,32 @@ describe("ExpressionStructure implementations:", () => {
     });
   });
 
-  xit("QualifiedNameExpressionImpl", () => {
-    // a
-    // super
-    // this
-    // Promise.resolve
-    // super.myValue
-    // this.value
-    // a.b.c
+  describe("QualifiedNameExpressionImpl,", () => {
+    it("Promise", () => {
+      const qName = new QualifiedNameExpressionImpl(["Promise"]);
+      expect(qName.kind).toBe(ExpressionStructureKind.QualifiedName);
+      expect(qName.names).toEqual(["Promise"]);
+      expect(serializeWriter(qName.writerFunction)).toBe("Promise");
+
+      checkCloneAndRegistration(qName, QualifiedNameExpressionImpl);
+    });
+
+    it("Promise.resolve", () => {
+      const qName = new QualifiedNameExpressionImpl(["Promise", "resolve"]);
+      expect(qName.kind).toBe(ExpressionStructureKind.QualifiedName);
+      expect(qName.names).toEqual(["Promise", "resolve"]);
+      expect(serializeWriter(qName.writerFunction)).toBe("Promise.resolve");
+
+      checkCloneAndRegistration(qName, QualifiedNameExpressionImpl);
+    });
+
+    it("a.b.c", () => {
+      const qName = new QualifiedNameExpressionImpl(["a", "b", "c"]);
+      expect(qName.kind).toBe(ExpressionStructureKind.QualifiedName);
+      expect(qName.names).toEqual(["a", "b", "c"]);
+      expect(serializeWriter(qName.writerFunction)).toBe("a.b.c");
+
+      checkCloneAndRegistration(qName, QualifiedNameExpressionImpl);
+    });
   });
 });

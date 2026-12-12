@@ -68,10 +68,20 @@ function getQualifiedNameSequence(
       collectedNames.push((leftHand as Identifier).getText());
       break;
 
+    case SyntaxKind.SuperKeyword:
+      collectedNames.push("super");
+      break;
+
+    case SyntaxKind.ThisKeyword:
+      collectedNames.push("this");
+      break;
+
     default:
       throw new Error("unknown syntax kind: " + leftHand.getKindName() + " at " + leftHand.getStartLineNumber());
   }
 
-  collectedNames.push(node.getName());
+  const tailName = node.getName();
+  if (tailName)
+    collectedNames.push(tailName);
   return collectedNames;
 }

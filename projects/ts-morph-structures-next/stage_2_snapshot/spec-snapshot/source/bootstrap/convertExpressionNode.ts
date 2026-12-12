@@ -11,6 +11,7 @@ import {
   ExpressionStructureKind,
   type ExpressionStructures,
   LiteralExpressionImpl,
+  QualifiedNameExpressionImpl,
   isExpressionStructure,
 } from "#stage_two/snapshot/source/exports.js";
 
@@ -60,12 +61,20 @@ describe("convertExpressionNode generates correct expressions:", () => {
     }
   });
 
-  xit("identifiers", () => {
-
+  it("identifiers", () => {
+    setExpression("Promise");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["Promise"]);
+    }
   });
 
-  xit("null keyword", () => {
-
+  it("null keyword", () => {
+    setExpression("null");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["null"]);
+    }
   });
 
   it("number literal", () => {
@@ -76,11 +85,30 @@ describe("convertExpressionNode generates correct expressions:", () => {
     }
   });
 
-  xit("property access", () => {
-    // Promise.resolve
-    // this.value
-    // super.property
-    // a.b.c
+  it("property access", () => {
+    setExpression("Promise.resolve");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["Promise", "resolve"]);
+    }
+
+    setExpression("this.value");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["this", "value"]);
+    }
+
+    setExpression("super.property");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["super", "property"]);
+    }
+
+    setExpression("a.b.c");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["a", "b", "c"]);
+    }
   });
 
   it("string keyword", () => {
@@ -101,12 +129,20 @@ describe("convertExpressionNode generates correct expressions:", () => {
     }
   });
 
-  xit("super keyword", () => {
-
+  it("super keyword", () => {
+    setExpression("super");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["super"]);
+    }
   });
 
-  xit("this keyword", () => {
-
+  it("this keyword", () => {
+    setExpression("this");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["this"]);
+    }
   });
 
   it("true keyword", () => {
@@ -117,7 +153,11 @@ describe("convertExpressionNode generates correct expressions:", () => {
     }
   });
 
-  xit("undefined keyword", () => {
-
+  it("undefined keyword", () => {
+    setExpression("undefined");
+    expect(structure).toBeInstanceOf(QualifiedNameExpressionImpl);
+    if (structure?.kind === ExpressionStructureKind.QualifiedName) {
+      expect(structure.names).toEqual(["undefined"]);
+    }
   });
 });
