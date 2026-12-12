@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -22,6 +21,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type DecoratorStructure,
@@ -32,8 +32,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const DecoratorStructureBase = MultiMixinBuilder<
   [NamedNodeStructureFields, StructureFields],
-  typeof StructureBase
->([NamedNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class DecoratorImpl
   extends DecoratorStructureBase
@@ -84,7 +84,7 @@ export class DecoratorImpl
   public toJSON(): StructureClassToJSON<DecoratorImpl> {
     const rv = super.toJSON() as StructureClassToJSON<DecoratorImpl>;
     rv.arguments = this.arguments.map((value) => {
-      return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+      return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
     });
     rv.kind = this.kind;
     rv.typeArguments = this.typeArguments;

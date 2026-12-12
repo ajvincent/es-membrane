@@ -1,8 +1,9 @@
 import { forEachStructureChild, type Structures } from "ts-morph";
 
-import { type AugmentedStructures } from "../exports.js";
+import { STRUCTURE_CHILDREN } from "../base/symbolKeys.js";
 
-import { StructureBase, STRUCTURE_CHILDREN } from "../internal-exports.js";
+import { StandardStructureBase } from "../structures/standard/StandardStructureBase.js";
+import { type AugmentedStructures } from "../types/AugmentedStructures.js";
 
 type ArrayOrValue<T> = T | readonly T[];
 
@@ -35,7 +36,7 @@ export default function forEachAugmentedStructureChild<TStructure>(
 
   const structureOrType = structureOrArray as AugmentedStructures;
 
-  if (structureOrType instanceof StructureBase) {
+  if (structureOrType instanceof StandardStructureBase) {
     const rv = forEachStructureChild(
       structureOrType as Structures,
       callback as (child: Structures) => TStructure | void,

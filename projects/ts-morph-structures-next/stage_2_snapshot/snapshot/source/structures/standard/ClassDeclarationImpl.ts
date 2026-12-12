@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -60,6 +59,7 @@ import {
   type StructureClassToJSON,
   TypeStructureSequence,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type ClassDeclarationStructure,
@@ -85,7 +85,7 @@ const ClassDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     NameableNodeStructureMixin,
@@ -97,7 +97,7 @@ const ClassDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class ClassDeclarationImpl
@@ -263,14 +263,16 @@ export class ClassDeclarationImpl
     const rv = super.toJSON() as StructureClassToJSON<ClassDeclarationImpl>;
     rv.ctors = this.ctors;
     if (this.extends) {
-      rv.extends = StructureBase[REPLACE_WRITER_WITH_STRING](this.extends);
+      rv.extends = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
+        this.extends,
+      );
     } else {
       rv.extends = undefined;
     }
 
     rv.getAccessors = this.getAccessors;
     rv.implements = this.implements.map((value) => {
-      return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+      return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
     });
     rv.kind = this.kind;
     rv.methods = this.methods;

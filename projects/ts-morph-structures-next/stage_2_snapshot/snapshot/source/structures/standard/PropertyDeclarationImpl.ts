@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
@@ -65,6 +64,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -89,7 +89,7 @@ const PropertyDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     ExclamationTokenableNodeStructureMixin,
@@ -106,7 +106,7 @@ const PropertyDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class PropertyDeclarationImpl

@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -22,6 +21,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type CodeBlockWriter,
@@ -34,8 +34,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const JSDocTagStructureBase = MultiMixinBuilder<
   [StructureFields],
-  typeof StructureBase
->([StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StructureMixin], StandardStructureBase);
 
 export class JSDocTagImpl
   extends JSDocTagStructureBase
@@ -158,7 +158,7 @@ export class JSDocTagImpl
     const rv = super.toJSON() as StructureClassToJSON<JSDocTagImpl>;
     rv.kind = this.kind;
     if (this.text) {
-      rv.text = StructureBase[REPLACE_WRITER_WITH_STRING](this.text);
+      rv.text = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.text);
     }
 
     rv.tagName = this.tagName;

@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import {
   COPY_FIELDS,
   REPLACE_WRITER_WITH_STRING,
@@ -12,6 +11,7 @@ import type {
   RightExtendsLeft,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "../../structures/standard/StandardStructureBase.js";
 import type {
   MixinClass,
   StaticAndInstance,
@@ -30,12 +30,12 @@ export type StructureFields = RightExtendsLeft<
 >;
 
 export function StructureMixin(
-  baseClass: typeof StructureBase,
+  baseClass: typeof StandardStructureBase,
   context: ClassDecoratorContext,
 ): MixinClass<
   StructureFields["staticFields"],
   StructureFields["instanceFields"],
-  typeof StructureBase
+  typeof StandardStructureBase
 > {
   void context;
 
@@ -67,10 +67,10 @@ export function StructureMixin(
     public toJSON(): StructureClassToJSON<StructureMixin> {
       const rv = super.toJSON() as StructureClassToJSON<StructureMixin>;
       rv.leadingTrivia = this.leadingTrivia.map((value) => {
-        return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+        return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
       });
       rv.trailingTrivia = this.trailingTrivia.map((value) => {
-        return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+        return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
       });
       return rv;
     }
@@ -81,6 +81,6 @@ export function StructureMixin(
 
 StructureMixin satisfies SubclassDecorator<
   StructureFields,
-  typeof StructureBase,
+  typeof StandardStructureBase,
   false
 >;

@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -24,6 +23,7 @@ import {
   type InnerTypeElement,
   type StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type ExportAssignmentStructure,
@@ -34,8 +34,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const ExportAssignmentStructureBase = MultiMixinBuilder<
   [JSDocableNodeStructureFields, StructureFields],
-  typeof StructureBase
->([JSDocableNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([JSDocableNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class ExportAssignmentImpl
   extends ExportAssignmentStructureBase
@@ -82,7 +82,9 @@ export class ExportAssignmentImpl
 
   public toJSON(): StructureClassToJSON<ExportAssignmentImpl> {
     const rv = super.toJSON() as StructureClassToJSON<ExportAssignmentImpl>;
-    rv.expression = StructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
+    rv.expression = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
+      this.expression,
+    );
     rv.isExportEquals = this.isExportEquals;
     rv.kind = this.kind;
     return rv;

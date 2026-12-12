@@ -7,19 +7,19 @@ import {
   InitializerExpressionableNodeStructureMixin,
   type NamedNodeStructureFields,
   NamedNodeStructureMixin,
-  StructureBase
+  StandardStructureBase
 } from "#stage_two/snapshot/source/internal-exports.js";
 
 it("We can mix and match string decorators", () => {
   const FooBase = MultiMixinBuilder<[
     InitializerExpressionableNodeStructureFields,
     NamedNodeStructureFields,
-  ], typeof StructureBase>(
+  ], typeof StandardStructureBase>(
     [
       InitializerExpressionableNodeStructureMixin,
       NamedNodeStructureMixin,
     ],
-    StructureBase
+    StandardStructureBase
   );
 
   class Foo extends FooBase {

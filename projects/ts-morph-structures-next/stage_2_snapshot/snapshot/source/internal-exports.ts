@@ -4,7 +4,6 @@ export {
   type InnerTypeElement,
 } from "./array-utilities/ShadowArrayImpl.js";
 export { StatementStructureClassesMap } from "./base/StatementStructureClassesMap.js";
-export { StructureBase } from "./base/StructureBase.js";
 export { StructureClassesMap } from "./base/StructureClassesMap.js";
 export {
   COPY_FIELDS,
@@ -96,6 +95,7 @@ export {
   type TypeParameteredNodeStructureFields,
   TypeParameteredNodeStructureMixin,
 } from "./decorators/standard/TypeParameteredNodeStructureMixin.js";
+export { StandardStructureBase } from "./structures/standard/StandardStructureBase.js";
 export { default as TypeStructuresBase } from "./structures/type/TypeStructuresBase.js";
 export { default as TypeStructuresWithChildren } from "./structures/type/TypeStructuresWithChildren.js";
 export { default as TypeStructuresWithTypeParameters } from "./structures/type/TypeStructuresWithTypeParameters.js";

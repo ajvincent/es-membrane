@@ -2246,26 +2246,6 @@ class IndexedAccessTypeStructureImpl extends TypeStructuresWithChildren {
 }
 TypeStructureClassesMap.set(TypeStructureKind.IndexedAccess, IndexedAccessTypeStructureImpl);
 
-class StructureBase {
-    /** @internal */
-    static [COPY_FIELDS](source, target) {
-    }
-    /** @internal */
-    static [REPLACE_WRITER_WITH_STRING](value) {
-        if (typeof value === "function") {
-            const writer = new CodeBlockWriter();
-            value(writer);
-            return writer.toString();
-        }
-        return value;
-    }
-    toJSON() {
-        return {};
-    }
-    /** @internal */
-    *[STRUCTURE_CHILDREN]() { }
-}
-
 // #endregion preamble
 /** Wrappers for writer functions from external sources.  Leaf nodes. */
 class WriterTypeStructureImpl extends TypeStructuresBase {
@@ -2355,6 +2335,7 @@ class TypeAccessors {
     }
 }
 
+//#region preamble
 function NamedNodeStructureMixin(baseClass, context) {
     class NamedNodeStructureMixin extends baseClass {
         name = "";
@@ -2370,6 +2351,27 @@ function NamedNodeStructureMixin(baseClass, context) {
         }
     }
     return NamedNodeStructureMixin;
+}
+
+/** This does not extend from WriterStructuresBase because we don't need writer functions on subclasses. */
+class StandardStructureBase {
+    /** @internal */
+    static [COPY_FIELDS](source, target) {
+    }
+    /** @internal */
+    static [REPLACE_WRITER_WITH_STRING](value) {
+        if (typeof value === "function") {
+            const writer = new CodeBlockWriter();
+            value(writer);
+            return writer.toString();
+        }
+        return value;
+    }
+    toJSON() {
+        return {};
+    }
+    /** @internal */
+    *[STRUCTURE_CHILDREN]() { }
 }
 
 //#region preamble
@@ -2398,10 +2400,10 @@ function StructureMixin(baseClass, context) {
         toJSON() {
             const rv = super.toJSON();
             rv.leadingTrivia = this.leadingTrivia.map((value) => {
-                return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+                return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
             });
             rv.trailingTrivia = this.trailingTrivia.map((value) => {
-                return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+                return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
             });
             return rv;
         }
@@ -2411,7 +2413,7 @@ function StructureMixin(baseClass, context) {
 
 //#region preamble
 //#endregion preamble
-const TypeParameterDeclarationStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const TypeParameterDeclarationStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class TypeParameterDeclarationImpl extends TypeParameterDeclarationStructureBase {
     kind = StructureKind.TypeParameter;
     #constraintAccessors;
@@ -2485,13 +2487,13 @@ class TypeParameterDeclarationImpl extends TypeParameterDeclarationStructureBase
     toJSON() {
         const rv = super.toJSON();
         if (this.constraint) {
-            rv.constraint = StructureBase[REPLACE_WRITER_WITH_STRING](this.constraint);
+            rv.constraint = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.constraint);
         }
         else {
             rv.constraint = undefined;
         }
         if (this.default) {
-            rv.default = StructureBase[REPLACE_WRITER_WITH_STRING](this.default);
+            rv.default = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.default);
         }
         else {
             rv.default = undefined;
@@ -3625,6 +3627,7 @@ class UnknownStringExpressionImpl extends ExpressionStructureBase {
 }
 ExpressionStructureClassesMap.set(ExpressionStructureKind.UnknownString, UnknownStringExpressionImpl);
 
+//#region preamble
 function JSDocableNodeStructureMixin(baseClass, context) {
     class JSDocableNodeStructureMixin extends baseClass {
         docs = [];
@@ -3644,6 +3647,7 @@ function JSDocableNodeStructureMixin(baseClass, context) {
     return JSDocableNodeStructureMixin;
 }
 
+//#region preamble
 function ParameteredNodeStructureMixin(baseClass, context) {
     class ParameteredNodeStructureMixin extends baseClass {
         parameters = [];
@@ -3701,7 +3705,7 @@ function ReturnTypedNodeStructureMixin(baseClass, context) {
         toJSON() {
             const rv = super.toJSON();
             if (this.returnType) {
-                rv.returnType = StructureBase[REPLACE_WRITER_WITH_STRING](this.returnType);
+                rv.returnType = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.returnType);
             }
             else {
                 rv.returnType = undefined;
@@ -3712,6 +3716,7 @@ function ReturnTypedNodeStructureMixin(baseClass, context) {
     return ReturnTypedNodeStructureMixin;
 }
 
+//#region preamble
 function TypeParameteredNodeStructureMixin(baseClass, context) {
     class TypeParameteredNodeStructureMixin extends baseClass {
         typeParameters = [];
@@ -3739,7 +3744,7 @@ const CallSignatureDeclarationStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class CallSignatureDeclarationImpl extends CallSignatureDeclarationStructureBase {
     kind = StructureKind.CallSignature;
     /**
@@ -3759,6 +3764,7 @@ class CallSignatureDeclarationImpl extends CallSignatureDeclarationStructureBase
 }
 StructureClassesMap.set(StructureKind.CallSignature, CallSignatureDeclarationImpl);
 
+//#region preamble
 function AbstractableNodeStructureMixin(baseClass, context) {
     class AbstractableNodeStructureMixin extends baseClass {
         isAbstract = false;
@@ -3776,6 +3782,7 @@ function AbstractableNodeStructureMixin(baseClass, context) {
     return AbstractableNodeStructureMixin;
 }
 
+//#region preamble
 function AmbientableNodeStructureMixin(baseClass, context) {
     class AmbientableNodeStructureMixin extends baseClass {
         hasDeclareKeyword = false;
@@ -3793,6 +3800,7 @@ function AmbientableNodeStructureMixin(baseClass, context) {
     return AmbientableNodeStructureMixin;
 }
 
+//#region preamble
 function DecoratableNodeStructureMixin(baseClass, context) {
     class DecoratableNodeStructureMixin extends baseClass {
         decorators = [];
@@ -3812,6 +3820,7 @@ function DecoratableNodeStructureMixin(baseClass, context) {
     return DecoratableNodeStructureMixin;
 }
 
+//#region preamble
 function ExportableNodeStructureMixin(baseClass, context) {
     class ExportableNodeStructureMixin extends baseClass {
         isDefaultExport = false;
@@ -3832,6 +3841,7 @@ function ExportableNodeStructureMixin(baseClass, context) {
     return ExportableNodeStructureMixin;
 }
 
+//#region preamble
 function NameableNodeStructureMixin(baseClass, context) {
     class NameableNodeStructureMixin extends baseClass {
         name = undefined;
@@ -3875,6 +3885,7 @@ class TypeStructureSequence extends ShadowArrayImpl {
     }
 }
 
+//#region preamble
 function AsyncableNodeStructureMixin(baseClass, context) {
     class AsyncableNodeStructureMixin extends baseClass {
         isAsync = false;
@@ -3892,6 +3903,7 @@ function AsyncableNodeStructureMixin(baseClass, context) {
     return AsyncableNodeStructureMixin;
 }
 
+//#region preamble
 function ExclamationTokenableNodeStructureMixin(baseClass, context) {
     class ExclamationTokenableNodeStructureMixin extends baseClass {
         hasExclamationToken = false;
@@ -3909,6 +3921,7 @@ function ExclamationTokenableNodeStructureMixin(baseClass, context) {
     return ExclamationTokenableNodeStructureMixin;
 }
 
+//#region preamble
 function GeneratorableNodeStructureMixin(baseClass, context) {
     class GeneratorableNodeStructureMixin extends baseClass {
         isGenerator = false;
@@ -3940,7 +3953,7 @@ function InitializerExpressionableNodeStructureMixin(baseClass, context) {
         toJSON() {
             const rv = super.toJSON();
             if (this.initializer) {
-                rv.initializer = StructureBase[REPLACE_WRITER_WITH_STRING](this.initializer);
+                rv.initializer = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.initializer);
             }
             else {
                 rv.initializer = undefined;
@@ -3951,6 +3964,7 @@ function InitializerExpressionableNodeStructureMixin(baseClass, context) {
     return InitializerExpressionableNodeStructureMixin;
 }
 
+//#region preamble
 function OverrideableNodeStructureMixin(baseClass, context) {
     class OverrideableNodeStructureMixin extends baseClass {
         hasOverrideKeyword = false;
@@ -3968,6 +3982,7 @@ function OverrideableNodeStructureMixin(baseClass, context) {
     return OverrideableNodeStructureMixin;
 }
 
+//#region preamble
 function QuestionTokenableNodeStructureMixin(baseClass, context) {
     class QuestionTokenableNodeStructureMixin extends baseClass {
         hasQuestionToken = false;
@@ -3985,6 +4000,7 @@ function QuestionTokenableNodeStructureMixin(baseClass, context) {
     return QuestionTokenableNodeStructureMixin;
 }
 
+//#region preamble
 function ReadonlyableNodeStructureMixin(baseClass, context) {
     class ReadonlyableNodeStructureMixin extends baseClass {
         isReadonly = false;
@@ -4002,6 +4018,7 @@ function ReadonlyableNodeStructureMixin(baseClass, context) {
     return ReadonlyableNodeStructureMixin;
 }
 
+//#region preamble
 function ScopedNodeStructureMixin(baseClass, context) {
     class ScopedNodeStructureMixin extends baseClass {
         scope = undefined;
@@ -4139,7 +4156,7 @@ function StatementedNodeStructureMixin(baseClass, context) {
                 if (typeof value === "object") {
                     return value;
                 }
-                return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+                return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
             });
             return rv;
         }
@@ -4184,7 +4201,7 @@ function TypedNodeStructureMixin(baseClass, context) {
         toJSON() {
             const rv = super.toJSON();
             if (this.type) {
-                rv.type = StructureBase[REPLACE_WRITER_WITH_STRING](this.type);
+                rv.type = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.type);
             }
             else {
                 rv.type = undefined;
@@ -4258,7 +4275,7 @@ const ClassDeclarationStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ClassDeclarationImpl extends ClassDeclarationStructureBase {
     kind = StructureKind.Class;
     #extendsAccessors;
@@ -4346,14 +4363,14 @@ class ClassDeclarationImpl extends ClassDeclarationStructureBase {
         const rv = super.toJSON();
         rv.ctors = this.ctors;
         if (this.extends) {
-            rv.extends = StructureBase[REPLACE_WRITER_WITH_STRING](this.extends);
+            rv.extends = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.extends);
         }
         else {
             rv.extends = undefined;
         }
         rv.getAccessors = this.getAccessors;
         rv.implements = this.implements.map((value) => {
-            return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+            return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
         });
         rv.kind = this.kind;
         rv.methods = this.methods;
@@ -4367,7 +4384,7 @@ StructureClassesMap.set(StructureKind.Class, ClassDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const ClassStaticBlockDeclarationStructureBase = MultiMixinBuilder([StatementedNodeStructureMixin, JSDocableNodeStructureMixin, StructureMixin], StructureBase);
+const ClassStaticBlockDeclarationStructureBase = MultiMixinBuilder([StatementedNodeStructureMixin, JSDocableNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ClassStaticBlockDeclarationImpl extends ClassStaticBlockDeclarationStructureBase {
     kind = StructureKind.ClassStaticBlock;
     /**
@@ -4397,7 +4414,7 @@ const ConstructorDeclarationStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ConstructorDeclarationImpl extends ConstructorDeclarationStructureBase {
     kind = StructureKind.Constructor;
     overloads = [];
@@ -4447,7 +4464,7 @@ const ConstructorDeclarationOverloadStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ConstructorDeclarationOverloadImpl extends ConstructorDeclarationOverloadStructureBase {
     kind = StructureKind.ConstructorOverload;
     /**
@@ -4475,7 +4492,7 @@ const ConstructSignatureDeclarationStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ConstructSignatureDeclarationImpl extends ConstructSignatureDeclarationStructureBase {
     kind = StructureKind.ConstructSignature;
     /**
@@ -4497,7 +4514,7 @@ StructureClassesMap.set(StructureKind.ConstructSignature, ConstructSignatureDecl
 
 //#region preamble
 //#endregion preamble
-const DecoratorStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const DecoratorStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class DecoratorImpl extends DecoratorStructureBase {
     kind = StructureKind.Decorator;
     /**
@@ -4538,7 +4555,7 @@ class DecoratorImpl extends DecoratorStructureBase {
     toJSON() {
         const rv = super.toJSON();
         rv.arguments = this.arguments.map((value) => {
-            return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+            return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
         });
         rv.kind = this.kind;
         rv.typeArguments = this.typeArguments;
@@ -4555,7 +4572,7 @@ const EnumDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class EnumDeclarationImpl extends EnumDeclarationStructureBase {
     kind = StructureKind.Enum;
     isConst = false;
@@ -4602,7 +4619,7 @@ const EnumMemberStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class EnumMemberImpl extends EnumMemberStructureBase {
     kind = StructureKind.EnumMember;
     /** Convenience property for setting the initializer. */
@@ -4643,7 +4660,7 @@ StructureClassesMap.set(StructureKind.EnumMember, EnumMemberImpl);
 
 //#region preamble
 //#endregion preamble
-const ExportAssignmentStructureBase = MultiMixinBuilder([JSDocableNodeStructureMixin, StructureMixin], StructureBase);
+const ExportAssignmentStructureBase = MultiMixinBuilder([JSDocableNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ExportAssignmentImpl extends ExportAssignmentStructureBase {
     kind = StructureKind.ExportAssignment;
     expression;
@@ -4673,7 +4690,7 @@ class ExportAssignmentImpl extends ExportAssignmentStructureBase {
     }
     toJSON() {
         const rv = super.toJSON();
-        rv.expression = StructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
+        rv.expression = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
         rv.isExportEquals = this.isExportEquals;
         rv.kind = this.kind;
         return rv;
@@ -4683,7 +4700,7 @@ StructureClassesMap.set(StructureKind.ExportAssignment, ExportAssignmentImpl);
 
 //#region preamble
 //#endregion preamble
-const ExportDeclarationStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const ExportDeclarationStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class ExportDeclarationImpl extends ExportDeclarationStructureBase {
     kind = StructureKind.ExportDeclaration;
     attributes;
@@ -4742,7 +4759,7 @@ class ExportDeclarationImpl extends ExportDeclarationStructureBase {
             if (typeof value === "object") {
                 return value;
             }
-            return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+            return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
         });
         if (this.namespaceExport) {
             rv.namespaceExport = this.namespaceExport;
@@ -4757,7 +4774,7 @@ StructureClassesMap.set(StructureKind.ExportDeclaration, ExportDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const ExportSpecifierStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const ExportSpecifierStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ExportSpecifierImpl extends ExportSpecifierStructureBase {
     kind = StructureKind.ExportSpecifier;
     alias = undefined;
@@ -4812,7 +4829,7 @@ const FunctionDeclarationStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class FunctionDeclarationImpl extends FunctionDeclarationStructureBase {
     kind = StructureKind.Function;
     overloads = [];
@@ -4857,7 +4874,7 @@ const FunctionDeclarationOverloadStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class FunctionDeclarationOverloadImpl extends FunctionDeclarationOverloadStructureBase {
     kind = StructureKind.FunctionOverload;
     /**
@@ -4890,7 +4907,7 @@ const GetAccessorDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class GetAccessorDeclarationImpl extends GetAccessorDeclarationStructureBase {
     kind = StructureKind.GetAccessor;
     isStatic;
@@ -4922,7 +4939,7 @@ StructureClassesMap.set(StructureKind.GetAccessor, GetAccessorDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const ImportAttributeStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const ImportAttributeStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ImportAttributeImpl extends ImportAttributeStructureBase {
     kind = StructureKind.ImportAttribute;
     /** Expression value. Quote this when providing a string. */
@@ -4957,7 +4974,7 @@ StructureClassesMap.set(StructureKind.ImportAttribute, ImportAttributeImpl);
 
 //#region preamble
 //#endregion preamble
-const ImportDeclarationStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const ImportDeclarationStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class ImportDeclarationImpl extends ImportDeclarationStructureBase {
     kind = StructureKind.ImportDeclaration;
     attributes;
@@ -5041,7 +5058,7 @@ class ImportDeclarationImpl extends ImportDeclarationStructureBase {
             if (typeof value === "object") {
                 return value;
             }
-            return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+            return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
         });
         if (this.namespaceImport) {
             rv.namespaceImport = this.namespaceImport;
@@ -5056,7 +5073,7 @@ StructureClassesMap.set(StructureKind.ImportDeclaration, ImportDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const ImportSpecifierStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const ImportSpecifierStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ImportSpecifierImpl extends ImportSpecifierStructureBase {
     kind = StructureKind.ImportSpecifier;
     alias = undefined;
@@ -5104,7 +5121,7 @@ const IndexSignatureDeclarationStructureBase = MultiMixinBuilder([
     ReturnTypedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class IndexSignatureDeclarationImpl extends IndexSignatureDeclarationStructureBase {
     kind = StructureKind.IndexSignature;
     #keyTypeAccessors;
@@ -5122,7 +5139,7 @@ class IndexSignatureDeclarationImpl extends IndexSignatureDeclarationStructureBa
             get: function () {
                 const type = keyTypeAccessors.type;
                 return type !== undefined
-                    ? StructureBase[REPLACE_WRITER_WITH_STRING](type)
+                    ? StandardStructureBase[REPLACE_WRITER_WITH_STRING](type)
                     : undefined;
             },
             set: function (value) {
@@ -5194,7 +5211,7 @@ const InterfaceDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class InterfaceDeclarationImpl extends InterfaceDeclarationStructureBase {
     kind = StructureKind.Interface;
     callSignatures = [];
@@ -5268,7 +5285,7 @@ class InterfaceDeclarationImpl extends InterfaceDeclarationStructureBase {
         rv.callSignatures = this.callSignatures;
         rv.constructSignatures = this.constructSignatures;
         rv.extends = this.extends.map((value) => {
-            return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+            return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
         });
         rv.getAccessors = this.getAccessors;
         rv.indexSignatures = this.indexSignatures;
@@ -5283,7 +5300,7 @@ StructureClassesMap.set(StructureKind.Interface, InterfaceDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const JSDocStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const JSDocStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class JSDocImpl extends JSDocStructureBase {
     kind = StructureKind.JSDoc;
     /**
@@ -5315,7 +5332,7 @@ class JSDocImpl extends JSDocStructureBase {
     toJSON() {
         const rv = super.toJSON();
         if (this.description) {
-            rv.description = StructureBase[REPLACE_WRITER_WITH_STRING](this.description);
+            rv.description = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.description);
         }
         else {
             rv.description = undefined;
@@ -5329,7 +5346,7 @@ StructureClassesMap.set(StructureKind.JSDoc, JSDocImpl);
 
 //#region preamble
 //#endregion preamble
-const JSDocTagStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const JSDocTagStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class JSDocTagImpl extends JSDocTagStructureBase {
     static #typeRE = /^\{([^}]+)\}\s?(.*)/;
     kind = StructureKind.JSDocTag;
@@ -5429,7 +5446,7 @@ class JSDocTagImpl extends JSDocTagStructureBase {
         const rv = super.toJSON();
         rv.kind = this.kind;
         if (this.text) {
-            rv.text = StructureBase[REPLACE_WRITER_WITH_STRING](this.text);
+            rv.text = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.text);
         }
         rv.tagName = this.tagName;
         return rv;
@@ -5439,7 +5456,7 @@ StructureClassesMap.set(StructureKind.JSDocTag, JSDocTagImpl);
 
 //#region preamble
 //#endregion preamble
-const JsxAttributeStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const JsxAttributeStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class JsxAttributeImpl extends JsxAttributeStructureBase {
     kind = StructureKind.JsxAttribute;
     initializer = undefined;
@@ -5482,7 +5499,7 @@ StructureClassesMap.set(StructureKind.JsxAttribute, JsxAttributeImpl);
 
 //#region preamble
 //#endregion preamble
-const JsxElementStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const JsxElementStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class JsxElementImpl extends JsxElementStructureBase {
     kind = StructureKind.JsxElement;
     attributes = [];
@@ -5532,7 +5549,7 @@ StructureClassesMap.set(StructureKind.JsxElement, JsxElementImpl);
 
 //#region preamble
 //#endregion preamble
-const JsxSelfClosingElementStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const JsxSelfClosingElementStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class JsxSelfClosingElementImpl extends JsxSelfClosingElementStructureBase {
     kind = StructureKind.JsxSelfClosingElement;
     attributes = [];
@@ -5567,7 +5584,7 @@ StructureClassesMap.set(StructureKind.JsxSelfClosingElement, JsxSelfClosingEleme
 
 //#region preamble
 //#endregion preamble
-const JsxSpreadAttributeStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const JsxSpreadAttributeStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class JsxSpreadAttributeImpl extends JsxSpreadAttributeStructureBase {
     kind = StructureKind.JsxSpreadAttribute;
     expression;
@@ -5615,7 +5632,7 @@ const MethodDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class MethodDeclarationImpl extends MethodDeclarationStructureBase {
     kind = StructureKind.Method;
     isStatic;
@@ -5678,7 +5695,7 @@ const MethodDeclarationOverloadStructureBase = MultiMixinBuilder([
     TypeParameteredNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class MethodDeclarationOverloadImpl extends MethodDeclarationOverloadStructureBase {
     kind = StructureKind.MethodOverload;
     isStatic;
@@ -5714,7 +5731,7 @@ const MethodSignatureStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class MethodSignatureImpl extends MethodSignatureStructureBase {
     kind = StructureKind.MethodSignature;
     constructor(name) {
@@ -5747,7 +5764,7 @@ const ModuleDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ModuleDeclarationImpl extends ModuleDeclarationStructureBase {
     kind = StructureKind.Module;
     /**
@@ -5806,7 +5823,7 @@ const ParameterDeclarationStructureBase = MultiMixinBuilder([
     ScopedNodeStructureMixin,
     NamedNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class ParameterDeclarationImpl extends ParameterDeclarationStructureBase {
     kind = StructureKind.Parameter;
     isRestParameter = false;
@@ -5839,7 +5856,7 @@ StructureClassesMap.set(StructureKind.Parameter, ParameterDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const PropertyAssignmentStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const PropertyAssignmentStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class PropertyAssignmentImpl extends PropertyAssignmentStructureBase {
     kind = StructureKind.PropertyAssignment;
     initializer;
@@ -5864,7 +5881,7 @@ class PropertyAssignmentImpl extends PropertyAssignmentStructureBase {
     }
     toJSON() {
         const rv = super.toJSON();
-        rv.initializer = StructureBase[REPLACE_WRITER_WITH_STRING](this.initializer);
+        rv.initializer = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.initializer);
         rv.kind = this.kind;
         return rv;
     }
@@ -5887,7 +5904,7 @@ const PropertyDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class PropertyDeclarationImpl extends PropertyDeclarationStructureBase {
     kind = StructureKind.Property;
     hasAccessorKeyword = false;
@@ -5943,7 +5960,7 @@ const PropertySignatureStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class PropertySignatureImpl extends PropertySignatureStructureBase {
     kind = StructureKind.PropertySignature;
     constructor(name) {
@@ -5980,7 +5997,7 @@ const SetAccessorDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class SetAccessorDeclarationImpl extends SetAccessorDeclarationStructureBase {
     kind = StructureKind.SetAccessor;
     isStatic;
@@ -6016,7 +6033,7 @@ StructureClassesMap.set(StructureKind.SetAccessor, SetAccessorDeclarationImpl);
 
 //#region preamble
 //#endregion preamble
-const ShorthandPropertyAssignmentStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StructureBase);
+const ShorthandPropertyAssignmentStructureBase = MultiMixinBuilder([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class ShorthandPropertyAssignmentImpl extends ShorthandPropertyAssignmentStructureBase {
     kind = StructureKind.ShorthandPropertyAssignment;
     constructor(name) {
@@ -6042,7 +6059,7 @@ StructureClassesMap.set(StructureKind.ShorthandPropertyAssignment, ShorthandProp
 
 //#region preamble
 //#endregion preamble
-const SourceFileStructureBase = MultiMixinBuilder([StatementedNodeStructureMixin, StructureMixin], StructureBase);
+const SourceFileStructureBase = MultiMixinBuilder([StatementedNodeStructureMixin, StructureMixin], StandardStructureBase);
 class SourceFileImpl extends SourceFileStructureBase {
     kind = StructureKind.SourceFile;
     /**
@@ -6064,7 +6081,7 @@ StructureClassesMap.set(StructureKind.SourceFile, SourceFileImpl);
 
 //#region preamble
 //#endregion preamble
-const SpreadAssignmentStructureBase = MultiMixinBuilder([StructureMixin], StructureBase);
+const SpreadAssignmentStructureBase = MultiMixinBuilder([StructureMixin], StandardStructureBase);
 class SpreadAssignmentImpl extends SpreadAssignmentStructureBase {
     kind = StructureKind.SpreadAssignment;
     expression;
@@ -6088,7 +6105,7 @@ class SpreadAssignmentImpl extends SpreadAssignmentStructureBase {
     }
     toJSON() {
         const rv = super.toJSON();
-        rv.expression = StructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
+        rv.expression = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
         rv.kind = this.kind;
         return rv;
     }
@@ -6104,7 +6121,7 @@ const TypeAliasDeclarationStructureBase = MultiMixinBuilder([
     NamedNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class TypeAliasDeclarationImpl extends TypeAliasDeclarationStructureBase {
     kind = StructureKind.TypeAlias;
     #typeAccessors;
@@ -6160,7 +6177,7 @@ class TypeAliasDeclarationImpl extends TypeAliasDeclarationStructureBase {
     toJSON() {
         const rv = super.toJSON();
         rv.kind = this.kind;
-        rv.type = StructureBase[REPLACE_WRITER_WITH_STRING](this.type);
+        rv.type = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.type);
         return rv;
     }
 }
@@ -6174,7 +6191,7 @@ const VariableDeclarationStructureBase = MultiMixinBuilder([
     InitializerExpressionableNodeStructureMixin,
     NamedNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class VariableDeclarationImpl extends VariableDeclarationStructureBase {
     kind = StructureKind.VariableDeclaration;
     constructor(name, typeStructure, initializer) {
@@ -6209,7 +6226,7 @@ const VariableStatementStructureBase = MultiMixinBuilder([
     AmbientableNodeStructureMixin,
     JSDocableNodeStructureMixin,
     StructureMixin,
-], StructureBase);
+], StandardStructureBase);
 class VariableStatementImpl extends VariableStatementStructureBase {
     kind = StructureKind.VariableStatement;
     declarationKind = undefined;
@@ -6971,7 +6988,7 @@ function forEachAugmentedStructureChild(structureOrArray, callback) {
         return;
     }
     const structureOrType = structureOrArray;
-    if (structureOrType instanceof StructureBase) {
+    if (structureOrType instanceof StandardStructureBase) {
         const rv = forEachStructureChild(structureOrType, callback);
         if (rv)
             return rv;

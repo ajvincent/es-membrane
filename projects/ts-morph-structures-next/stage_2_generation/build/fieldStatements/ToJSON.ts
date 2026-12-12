@@ -146,7 +146,7 @@ implements ClassHeadStatementsGetter, ClassBodyStatementsGetter, ClassTailStatem
         writer.block(() => {
           if (mayBeStructure)
             writer.write(`if (typeof value === "object") { return value; }`);
-          writer.write(`return StructureBase[REPLACE_WRITER_WITH_STRING](value);`);
+          writer.write(`return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);`);
         });
         writer.write(")");
       }
@@ -154,15 +154,15 @@ implements ClassHeadStatementsGetter, ClassBodyStatementsGetter, ClassTailStatem
 
     if (hasWriter && !isArray) {
       value = new CallExpressionStatementImpl({
-        name: `StructureBase[REPLACE_WRITER_WITH_STRING]`,
+        name: `StandardStructureBase[REPLACE_WRITER_WITH_STRING]`,
         parameters: [value]
       }).writerFunction;
     }
 
     if (hasWriter) {
       this.module.addImports(
-        "source/base/StructureBase.js",
-        ["StructureBase"],
+        "source/structures/standard/StandardStructureBase.js",
+        ["StandardStructureBase"],
         []
       );
       this.module.addImports(

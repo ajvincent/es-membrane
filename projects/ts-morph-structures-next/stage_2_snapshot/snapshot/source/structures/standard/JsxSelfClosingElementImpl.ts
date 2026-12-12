@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import {
@@ -20,6 +19,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type JsxAttributeStructure,
@@ -32,8 +32,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const JsxSelfClosingElementStructureBase = MultiMixinBuilder<
   [NamedNodeStructureFields, StructureFields],
-  typeof StructureBase
->([NamedNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class JsxSelfClosingElementImpl
   extends JsxSelfClosingElementStructureBase

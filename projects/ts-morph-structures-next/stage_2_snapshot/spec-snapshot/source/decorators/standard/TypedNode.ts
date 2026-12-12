@@ -5,8 +5,8 @@ import type {
 } from "ts-morph";
 
 import {
-  StructureBase
-} from "#stage_two/snapshot/source/base/StructureBase.js";
+  StandardStructureBase
+} from "#stage_two/snapshot/source/structures/standard/StandardStructureBase.js";
 
 import {
   TypedNodeStructureMixin,
@@ -24,10 +24,10 @@ import {
 it("ts-morph structure decorators: TypedNode", () => {
   const Foo = MultiMixinBuilder<[
     TypedNodeStructureFields
-  ], typeof StructureBase>
+  ], typeof StandardStructureBase>
   (
     [TypedNodeStructureMixin],
-    StructureBase
+    StandardStructureBase
   );
 
   const stringTypeStructure = new StringTypeStructureImpl("NumberStringType");

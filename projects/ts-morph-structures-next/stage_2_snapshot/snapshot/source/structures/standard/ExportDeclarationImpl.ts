@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -22,6 +21,7 @@ import {
   type InnerTypeElement,
   type StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type ExportDeclarationStructure,
@@ -34,8 +34,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const ExportDeclarationStructureBase = MultiMixinBuilder<
   [StructureFields],
-  typeof StructureBase
->([StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StructureMixin], StandardStructureBase);
 
 export class ExportDeclarationImpl
   extends ExportDeclarationStructureBase
@@ -131,7 +131,7 @@ export class ExportDeclarationImpl
       if (typeof value === "object") {
         return value;
       }
-      return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+      return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
     });
     if (this.namespaceExport) {
       rv.namespaceExport = this.namespaceExport;

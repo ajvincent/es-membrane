@@ -85,36 +85,42 @@ async function updateSourceFile(
   fileName: string
 ): Promise<void>
 {
-  // this file breaks the pattern of default exports.
-  if (fileName.includes("isStructureOfType"))
-    return;
+  try {
+    // these files breaks the pattern of default exports.
+    if (fileName.includes("isStructureOfType") || fileName.includes("StandardStructureBase"))
+      return;
 
-  const className = fileName.replace(/\.d\.ts$/, "");
-  const classBaseName = getStructureClassBaseName(getStructureNameFromModified(className));
+    const className = fileName.replace(/\.d\.ts$/, "");
+    const classBaseName = getStructureClassBaseName(getStructureNameFromModified(className));
 
-  const sourceFile = project.addSourceFileAtPath(path.join(structuresDir, fileName));
-  const classDecl = sourceFile.getClassOrThrow(className);
+    const sourceFile = project.addSourceFileAtPath(path.join(structuresDir, fileName));
+    const classDecl = sourceFile.getClassOrThrow(className);
 
-  const importsDecl = requireImportsDecl(sourceFile);
+    const importsDecl = requireImportsDecl(sourceFile);
 
-  const propertiesAndMethods = getPropertiesAndMethods(sourceFile, classBaseName);
-  propertiesAndMethods.forEach(value => {
-    if (value.kind === StructureKind.PropertySignature) {
-      replacePropertyType(importsDecl, value);
-    }
-    else {
-      replaceMethodType(importsDecl, value);
-    }
-  });
-  const classMap = getClassMembersMap(propertiesAndMethods);
+    const propertiesAndMethods = getPropertiesAndMethods(sourceFile, classBaseName);
+    propertiesAndMethods.forEach(value => {
+      if (value.kind === StructureKind.PropertySignature) {
+        replacePropertyType(importsDecl, value);
+      }
+      else {
+        replaceMethodType(importsDecl, value);
+      }
+    });
+    const classMap = getClassMembersMap(propertiesAndMethods);
 
-  classDecl.addMembers(Array.from(classMap.values()));
-  classDecl.removeExtends();
+    classDecl.addMembers(Array.from(classMap.values()));
+    classDecl.removeExtends();
 
-  if (importsDecl.getNamedImports().length === 0)
-    importsDecl.remove();
+    if (importsDecl.getNamedImports().length === 0)
+      importsDecl.remove();
 
-  await sourceFile.save();
+    await sourceFile.save();
+  }
+  catch (ex) {
+    console.error(ex);
+    throw new Error("failure updating source file at " + path.join(structuresDir, fileName), { cause: ex });
+  }
 }
 
 function requireImportsDecl(

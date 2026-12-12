@@ -1,7 +1,6 @@
 //#region preamble
 import { StatementsSequence } from "../../base/StatementsSequence.js";
 import { StatementStructureClassesMap } from "../../base/StatementStructureClassesMap.js";
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -19,6 +18,7 @@ import type {
   RightExtendsLeft,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "../../structures/standard/StandardStructureBase.js";
 import { isStatementStructure } from "../../structures/statement/isStatementStructure.js";
 import type {
   MixinClass,
@@ -42,12 +42,12 @@ export type StatementedNodeStructureFields = RightExtendsLeft<
 >;
 
 export function StatementedNodeStructureMixin(
-  baseClass: typeof StructureBase,
+  baseClass: typeof StandardStructureBase,
   context: ClassDecoratorContext,
 ): MixinClass<
   StatementedNodeStructureFields["staticFields"],
   StatementedNodeStructureFields["instanceFields"],
-  typeof StructureBase
+  typeof StandardStructureBase
 > {
   void context;
 
@@ -118,7 +118,7 @@ export function StatementedNodeStructureMixin(
         if (typeof value === "object") {
           return value;
         }
-        return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+        return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
       });
       return rv;
     }
@@ -129,6 +129,6 @@ export function StatementedNodeStructureMixin(
 
 StatementedNodeStructureMixin satisfies SubclassDecorator<
   StatementedNodeStructureFields,
-  typeof StructureBase,
+  typeof StandardStructureBase,
   false
 >;

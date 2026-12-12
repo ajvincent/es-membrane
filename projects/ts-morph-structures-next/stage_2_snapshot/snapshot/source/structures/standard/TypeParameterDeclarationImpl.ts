@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -27,6 +26,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -38,8 +38,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const TypeParameterDeclarationStructureBase = MultiMixinBuilder<
   [NamedNodeStructureFields, StructureFields],
-  typeof StructureBase
->([NamedNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class TypeParameterDeclarationImpl
   extends TypeParameterDeclarationStructureBase
@@ -136,7 +136,7 @@ export class TypeParameterDeclarationImpl
     const rv =
       super.toJSON() as StructureClassToJSON<TypeParameterDeclarationImpl>;
     if (this.constraint) {
-      rv.constraint = StructureBase[REPLACE_WRITER_WITH_STRING](
+      rv.constraint = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
         this.constraint,
       );
     } else {
@@ -144,7 +144,9 @@ export class TypeParameterDeclarationImpl
     }
 
     if (this.default) {
-      rv.default = StructureBase[REPLACE_WRITER_WITH_STRING](this.default);
+      rv.default = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
+        this.default,
+      );
     } else {
       rv.default = undefined;
     }

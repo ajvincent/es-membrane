@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import {
@@ -57,6 +56,7 @@ import {
   type InnerTypeElement,
   type StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type FunctionDeclarationOverloadStructure,
@@ -80,7 +80,7 @@ const FunctionDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     NameableNodeStructureMixin,
@@ -95,7 +95,7 @@ const FunctionDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class FunctionDeclarationImpl

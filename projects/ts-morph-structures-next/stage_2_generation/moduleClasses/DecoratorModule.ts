@@ -47,7 +47,7 @@ class DecoratorModule extends BaseClassModule
   }
 
   static readonly #typeofStructureBase = new PrefixOperatorsTypeStructureImpl(
-    ["typeof"], LiteralTypeStructureImpl.get("StructureBase")
+    ["typeof"], LiteralTypeStructureImpl.get("StandardStructureBase")
   );
 
   static readonly #baseClassParam: ParameterDeclarationImpl = new ParameterDeclarationImpl("baseClass");
@@ -84,7 +84,7 @@ class DecoratorModule extends BaseClassModule
       "MixinClass", "StaticAndInstance", "SubclassDecorator"
     ]);
     this.addImports("public", [], [getClassInterfaceName(baseName)]);
-    this.addImports("source/base/StructureBase.js", ["StructureBase"], []);
+    this.addImports("source/structures/standard/StandardStructureBase.js", ["StandardStructureBase"], []);
     this.addImports("internal", [], ["RightExtendsLeft"]);
 
     this.modifiers = DecoratorModifiersMap.get(this.exportName);

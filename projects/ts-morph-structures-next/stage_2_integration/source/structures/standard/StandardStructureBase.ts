@@ -9,13 +9,14 @@ import {
   COPY_FIELDS,
   REPLACE_WRITER_WITH_STRING,
   STRUCTURE_CHILDREN,
-} from "./symbolKeys.js";
+} from "../../base/symbolKeys.js";
 
 import type {
   AugmentedStructures
-} from "../types/AugmentedStructures.js";
+} from "../../types/AugmentedStructures.js";
 
-export class StructureBase
+/** This does not extend from WriterStructuresBase because we don't need writer functions on subclasses. */
+export class StandardStructureBase
 {
   /** @internal */
   public static [COPY_FIELDS](

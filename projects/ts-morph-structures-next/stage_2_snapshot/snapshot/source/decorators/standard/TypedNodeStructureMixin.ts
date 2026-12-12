@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import {
   COPY_FIELDS,
   REPLACE_WRITER_WITH_STRING,
@@ -17,6 +16,7 @@ import type {
   RightExtendsLeft,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "../../structures/standard/StandardStructureBase.js";
 import type {
   MixinClass,
   StaticAndInstance,
@@ -35,12 +35,12 @@ export type TypedNodeStructureFields = RightExtendsLeft<
 >;
 
 export function TypedNodeStructureMixin(
-  baseClass: typeof StructureBase,
+  baseClass: typeof StandardStructureBase,
   context: ClassDecoratorContext,
 ): MixinClass<
   TypedNodeStructureFields["staticFields"],
   TypedNodeStructureFields["instanceFields"],
-  typeof StructureBase
+  typeof StandardStructureBase
 > {
   void context;
 
@@ -87,7 +87,7 @@ export function TypedNodeStructureMixin(
       const rv =
         super.toJSON() as StructureClassToJSON<TypedNodeStructureMixin>;
       if (this.type) {
-        rv.type = StructureBase[REPLACE_WRITER_WITH_STRING](this.type);
+        rv.type = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.type);
       } else {
         rv.type = undefined;
       }
@@ -101,6 +101,6 @@ export function TypedNodeStructureMixin(
 
 TypedNodeStructureMixin satisfies SubclassDecorator<
   TypedNodeStructureFields,
-  typeof StructureBase,
+  typeof StandardStructureBase,
   false
 >;

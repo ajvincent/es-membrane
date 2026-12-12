@@ -1,11 +1,11 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import type { OverrideableNodeStructureClassIfc } from "../../exports.js";
 import type {
   RightExtendsLeft,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "../../structures/standard/StandardStructureBase.js";
 import type {
   MixinClass,
   StaticAndInstance,
@@ -24,12 +24,12 @@ export type OverrideableNodeStructureFields = RightExtendsLeft<
 >;
 
 export function OverrideableNodeStructureMixin(
-  baseClass: typeof StructureBase,
+  baseClass: typeof StandardStructureBase,
   context: ClassDecoratorContext,
 ): MixinClass<
   OverrideableNodeStructureFields["staticFields"],
   OverrideableNodeStructureFields["instanceFields"],
-  typeof StructureBase
+  typeof StandardStructureBase
 > {
   void context;
 
@@ -58,6 +58,6 @@ export function OverrideableNodeStructureMixin(
 
 OverrideableNodeStructureMixin satisfies SubclassDecorator<
   OverrideableNodeStructureFields,
-  typeof StructureBase,
+  typeof StandardStructureBase,
   false
 >;

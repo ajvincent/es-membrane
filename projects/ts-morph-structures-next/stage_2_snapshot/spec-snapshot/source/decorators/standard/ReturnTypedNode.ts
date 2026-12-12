@@ -5,13 +5,13 @@ import type {
 } from "ts-morph";
 
 import {
-  StructureBase
-} from "#stage_two/snapshot/source/base/StructureBase.js";
-
-import {
   ReturnTypedNodeStructureMixin,
   type ReturnTypedNodeStructureFields
 } from "#stage_two/snapshot/source/decorators/standard/ReturnTypedNodeStructureMixin.js";
+
+import {
+  StandardStructureBase
+} from "#stage_two/snapshot/source/structures/standard/StandardStructureBase.js";
 
 import {
   LiteralTypeStructureImpl
@@ -24,10 +24,10 @@ import {
 it("ts-morph structure decorators: ReturnTypedNode", () => {
   const Foo = MultiMixinBuilder<[
     ReturnTypedNodeStructureFields
-  ], typeof StructureBase>
+  ], typeof StandardStructureBase>
   (
     [ReturnTypedNodeStructureMixin],
-    StructureBase
+    StandardStructureBase
   );
 
   const stringTypeStructure = new StringTypeStructureImpl("NumberStringType");

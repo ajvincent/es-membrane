@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -45,6 +44,7 @@ import {
   type InnerTypeElement,
   type StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -62,7 +62,7 @@ const TypeAliasDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     ExportableNodeStructureMixin,
@@ -72,7 +72,7 @@ const TypeAliasDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class TypeAliasDeclarationImpl
@@ -144,7 +144,7 @@ export class TypeAliasDeclarationImpl
   public toJSON(): StructureClassToJSON<TypeAliasDeclarationImpl> {
     const rv = super.toJSON() as StructureClassToJSON<TypeAliasDeclarationImpl>;
     rv.kind = this.kind;
-    rv.type = StructureBase[REPLACE_WRITER_WITH_STRING](this.type);
+    rv.type = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.type);
     return rv;
   }
 }

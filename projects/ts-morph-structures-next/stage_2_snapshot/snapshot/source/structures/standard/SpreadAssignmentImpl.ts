@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -18,6 +17,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -28,8 +28,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const SpreadAssignmentStructureBase = MultiMixinBuilder<
   [StructureFields],
-  typeof StructureBase
->([StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StructureMixin], StandardStructureBase);
 
 export class SpreadAssignmentImpl
   extends SpreadAssignmentStructureBase
@@ -67,7 +67,9 @@ export class SpreadAssignmentImpl
 
   public toJSON(): StructureClassToJSON<SpreadAssignmentImpl> {
     const rv = super.toJSON() as StructureClassToJSON<SpreadAssignmentImpl>;
-    rv.expression = StructureBase[REPLACE_WRITER_WITH_STRING](this.expression);
+    rv.expression = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
+      this.expression,
+    );
     rv.kind = this.kind;
     return rv;
   }

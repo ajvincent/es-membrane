@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -22,6 +21,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -32,8 +32,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const PropertyAssignmentStructureBase = MultiMixinBuilder<
   [NamedNodeStructureFields, StructureFields],
-  typeof StructureBase
->([NamedNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([NamedNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class PropertyAssignmentImpl
   extends PropertyAssignmentStructureBase
@@ -72,7 +72,7 @@ export class PropertyAssignmentImpl
 
   public toJSON(): StructureClassToJSON<PropertyAssignmentImpl> {
     const rv = super.toJSON() as StructureClassToJSON<PropertyAssignmentImpl>;
-    rv.initializer = StructureBase[REPLACE_WRITER_WITH_STRING](
+    rv.initializer = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
       this.initializer,
     );
     rv.kind = this.kind;

@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -19,6 +18,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type JSDocStructure,
@@ -30,8 +30,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const JSDocStructureBase = MultiMixinBuilder<
   [StructureFields],
-  typeof StructureBase
->([StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StructureMixin], StandardStructureBase);
 
 export class JSDocImpl
   extends JSDocStructureBase
@@ -80,7 +80,7 @@ export class JSDocImpl
   public toJSON(): StructureClassToJSON<JSDocImpl> {
     const rv = super.toJSON() as StructureClassToJSON<JSDocImpl>;
     if (this.description) {
-      rv.description = StructureBase[REPLACE_WRITER_WITH_STRING](
+      rv.description = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
         this.description,
       );
     } else {

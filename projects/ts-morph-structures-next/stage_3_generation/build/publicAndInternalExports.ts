@@ -334,12 +334,6 @@ function defineInternalExports(): void
     isType: false
   });
 
-  internalExports.addExports({
-    pathToExportedModule: pathToModule(distDir, "source/base/StructureBase.ts"),
-    exportNames: ["StructureBase"],
-    isDefaultExport: false,
-    isType: false
-  });
 
   internalExports.addExports({
     pathToExportedModule: pathToModule(distDir, "source/base/StructureClassesMap.ts"),
@@ -362,6 +356,13 @@ function defineInternalExports(): void
       "REPLACE_WRITER_WITH_STRING",
       "STRUCTURE_CHILDREN"
     ],
+    isDefaultExport: false,
+    isType: false
+  });
+
+  internalExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/structures/standard/StandardStructureBase.ts"),
+    exportNames: ["StandardStructureBase"],
     isDefaultExport: false,
     isType: false
   });

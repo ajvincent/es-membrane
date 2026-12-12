@@ -322,7 +322,7 @@ implements ClassBodyStatementsGetter, ClassTailStatementsGetter
     if (key.fieldKey === JSDocTagMethodStatements.#SET_TEXT && key.statementGroupKey === "toJSON") {
       return [`
         if (this.text) {
-          rv.text = StructureBase[REPLACE_WRITER_WITH_STRING](this.text);
+          rv.text = StandardStructureBase[REPLACE_WRITER_WITH_STRING](this.text);
         }
       `.trim()];
     }

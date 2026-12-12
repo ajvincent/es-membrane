@@ -153,9 +153,9 @@ export class StructureModule extends BaseClassModule
     const extendsMixins = extendsKeys.map(getStructureMixinName);
 
     this.addImports(
-      "source/base/StructureBase.js",
+      "source/structures/standard/StandardStructureBase.js",
       [
-        "StructureBase",
+        "StandardStructureBase",
       ],
       []
     );
@@ -190,12 +190,12 @@ export class StructureModule extends BaseClassModule
         ),
         new PrefixOperatorsTypeStructureImpl(
           ["typeof"],
-          LiteralTypeStructureImpl.get("StructureBase")
+          LiteralTypeStructureImpl.get("StandardStructureBase")
         )
       ],
       parameters: [
         `[${extendsMixins.join(",\n")}]`,
-        `StructureBase`
+        `StandardStructureBase`
       ]
     }).writerFunction;
 

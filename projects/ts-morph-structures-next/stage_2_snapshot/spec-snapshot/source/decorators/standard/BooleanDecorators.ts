@@ -1,4 +1,7 @@
 import MultiMixinBuilder from "mixin-decorators";
+import type {
+  Structures
+} from "ts-morph";
 
 import {
   AsyncableNodeStructureMixin,
@@ -6,20 +9,19 @@ import {
   COPY_FIELDS,
   ExportableNodeStructureMixin,
   type ExportableNodeStructureFields,
-  StructureBase,
+  StandardStructureBase,
 } from "#stage_two/snapshot/source/internal-exports.js";
-import { Structures } from "ts-morph";
 
 it("We can mix and match boolean decorators", () => {
   const FooBase = MultiMixinBuilder<[
     AsyncableNodeStructureFields,
     ExportableNodeStructureFields,
-  ], typeof StructureBase>(
+  ], typeof StandardStructureBase>(
     [
       AsyncableNodeStructureMixin,
       ExportableNodeStructureMixin,
     ],
-    StructureBase
+    StandardStructureBase
   );
 
   class Foo extends FooBase {

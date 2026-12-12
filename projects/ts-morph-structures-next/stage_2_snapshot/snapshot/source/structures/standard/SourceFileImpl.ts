@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import {
@@ -16,6 +15,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type OptionalKind,
@@ -26,8 +26,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const SourceFileStructureBase = MultiMixinBuilder<
   [StatementedNodeStructureFields, StructureFields],
-  typeof StructureBase
->([StatementedNodeStructureMixin, StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StatementedNodeStructureMixin, StructureMixin], StandardStructureBase);
 
 export class SourceFileImpl
   extends SourceFileStructureBase

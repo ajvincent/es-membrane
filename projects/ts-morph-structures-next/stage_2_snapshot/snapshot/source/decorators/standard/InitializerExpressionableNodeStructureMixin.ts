@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import {
   COPY_FIELDS,
   REPLACE_WRITER_WITH_STRING,
@@ -12,6 +11,7 @@ import type {
   RightExtendsLeft,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "../../structures/standard/StandardStructureBase.js";
 import type {
   MixinClass,
   StaticAndInstance,
@@ -33,12 +33,12 @@ export type InitializerExpressionableNodeStructureFields = RightExtendsLeft<
 >;
 
 export function InitializerExpressionableNodeStructureMixin(
-  baseClass: typeof StructureBase,
+  baseClass: typeof StandardStructureBase,
   context: ClassDecoratorContext,
 ): MixinClass<
   InitializerExpressionableNodeStructureFields["staticFields"],
   InitializerExpressionableNodeStructureFields["instanceFields"],
-  typeof StructureBase
+  typeof StandardStructureBase
 > {
   void context;
 
@@ -60,7 +60,7 @@ export function InitializerExpressionableNodeStructureMixin(
       const rv =
         super.toJSON() as StructureClassToJSON<InitializerExpressionableNodeStructureMixin>;
       if (this.initializer) {
-        rv.initializer = StructureBase[REPLACE_WRITER_WITH_STRING](
+        rv.initializer = StandardStructureBase[REPLACE_WRITER_WITH_STRING](
           this.initializer,
         );
       } else {
@@ -76,6 +76,6 @@ export function InitializerExpressionableNodeStructureMixin(
 
 InitializerExpressionableNodeStructureMixin satisfies SubclassDecorator<
   InitializerExpressionableNodeStructureFields,
-  typeof StructureBase,
+  typeof StandardStructureBase,
   false
 >;

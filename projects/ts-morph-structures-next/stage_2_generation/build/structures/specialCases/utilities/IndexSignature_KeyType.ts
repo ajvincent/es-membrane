@@ -49,6 +49,9 @@ implements PropertyInitializerGetter, ConstructorBodyStatementsGetter
     this.module.addImports(
       "source/base/TypeAccessors.js", [`TypeAccessors`], []
     );
+    this.module.addImports(
+      "source/structures/standard/StandardStructureBase.js", ["StandardStructureBase"], []
+    );
     return [
       `// keyType is getting lost in ts-morph clone operations`,
       `const keyTypeAccessors = new TypeAccessors;`,
@@ -60,7 +63,7 @@ implements PropertyInitializerGetter, ConstructorBodyStatementsGetter
 
         get: function(): string | undefined {
           const type = keyTypeAccessors.type;
-          return type !== undefined ? StructureBase[REPLACE_WRITER_WITH_STRING](type) : undefined;
+          return type !== undefined ? StandardStructureBase[REPLACE_WRITER_WITH_STRING](type) : undefined;
         },
 
         set: function(value: string | undefined): void {

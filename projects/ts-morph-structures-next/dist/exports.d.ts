@@ -1553,6 +1553,20 @@ declare class OrderedMap<K, V> extends Map<K, V> {
   sortEntries(comparator: (a: [K, V], b: [K, V]) => number): void;
 }
 
+/** This does not extend from WriterStructuresBase because we don't need writer functions on subclasses. */
+declare class StandardStructureBase {
+  /** @internal */
+  static [COPY_FIELDS](
+    source: OptionalKind<Structures>,
+    target: Structures,
+  ): void;
+  /** @internal */
+  static [REPLACE_WRITER_WITH_STRING](value: string | WriterFunction): string;
+  toJSON(): object;
+  /** @internal */
+  [STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures>;
+}
+
 declare abstract class StatementStructuresBase<
   Kind extends StatementStructureKind,
 >
@@ -1596,19 +1610,6 @@ declare abstract class StatementWithTrivia<
   protected [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
   /** @internal */
   protected abstract [WRITE_BETWEEN_TRIVIA](writer: CodeBlockWriter): void;
-}
-
-declare class StructureBase {
-  /** @internal */
-  static [COPY_FIELDS](
-    source: OptionalKind<Structures>,
-    target: Structures,
-  ): void;
-  /** @internal */
-  static [REPLACE_WRITER_WITH_STRING](value: string | WriterFunction): string;
-  toJSON(): object;
-  /** @internal */
-  [STRUCTURE_CHILDREN](): IterableIterator<AugmentedStructures>;
 }
 
 /**
@@ -1824,7 +1825,7 @@ declare const CallSignatureDeclarationStructureBase: mixin_decorators.MixinClass
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class CallSignatureDeclarationImpl
@@ -1856,7 +1857,7 @@ declare const ClassDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ClassDeclarationImpl
@@ -1907,7 +1908,7 @@ declare const ClassStaticBlockDeclarationStructureBase: mixin_decorators.MixinCl
     readonly statementsSequence: AugmentedStatementStructures[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ClassStaticBlockDeclarationImpl
@@ -1939,7 +1940,7 @@ declare const ConstructorDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ConstructorDeclarationImpl
@@ -1978,7 +1979,7 @@ declare const ConstructorDeclarationOverloadStructureBase: mixin_decorators.Mixi
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ConstructorDeclarationOverloadImpl
@@ -2007,7 +2008,7 @@ declare const ConstructSignatureDeclarationStructureBase: mixin_decorators.Mixin
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ConstructSignatureDeclarationImpl
@@ -2032,7 +2033,7 @@ declare const DecoratorStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class DecoratorImpl
@@ -2071,7 +2072,7 @@ declare const EnumDeclarationStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class EnumDeclarationImpl
@@ -2110,7 +2111,7 @@ declare const EnumMemberStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class EnumMemberImpl
@@ -2141,7 +2142,7 @@ declare const ExportAssignmentStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ExportAssignmentImpl
@@ -2177,7 +2178,7 @@ declare const ExportDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ExportDeclarationImpl
@@ -2216,7 +2217,7 @@ declare const ExportSpecifierStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ExportSpecifierImpl
@@ -2261,7 +2262,7 @@ declare const FunctionDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class FunctionDeclarationImpl
@@ -2305,7 +2306,7 @@ declare const FunctionDeclarationOverloadStructureBase: mixin_decorators.MixinCl
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class FunctionDeclarationOverloadImpl
@@ -2340,7 +2341,7 @@ declare const GetAccessorDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class GetAccessorDeclarationImpl
@@ -2367,7 +2368,7 @@ declare const ImportAttributeStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ImportAttributeImpl
@@ -2399,7 +2400,7 @@ declare const ImportDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ImportDeclarationImpl
@@ -2443,7 +2444,7 @@ declare const ImportSpecifierStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ImportSpecifierImpl
@@ -2479,7 +2480,7 @@ declare const IndexSignatureDeclarationStructureBase: mixin_decorators.MixinClas
     returnTypeStructure: TypeStructures | undefined;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class IndexSignatureDeclarationImpl
@@ -2522,7 +2523,7 @@ declare const InterfaceDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class InterfaceDeclarationImpl
@@ -2567,7 +2568,7 @@ declare const JSDocStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JSDocImpl
@@ -2601,7 +2602,7 @@ declare const JSDocTagStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JSDocTagImpl
@@ -2643,7 +2644,7 @@ declare const JsxAttributeStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JsxAttributeImpl
@@ -2674,7 +2675,7 @@ declare const JsxElementStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JsxElementImpl
@@ -2706,7 +2707,7 @@ declare const JsxSelfClosingElementStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JsxSelfClosingElementImpl
@@ -2737,7 +2738,7 @@ declare const JsxSpreadAttributeStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class JsxSpreadAttributeImpl
@@ -2783,7 +2784,7 @@ declare const MethodDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class MethodDeclarationImpl
@@ -2830,7 +2831,7 @@ declare const MethodDeclarationOverloadStructureBase: mixin_decorators.MixinClas
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class MethodDeclarationOverloadImpl
@@ -2863,7 +2864,7 @@ declare const MethodSignatureStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class MethodSignatureImpl
@@ -2895,7 +2896,7 @@ declare const ModuleDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly statementsSequence: AugmentedStatementStructures[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ModuleDeclarationImpl
@@ -2944,7 +2945,7 @@ declare const ParameterDeclarationStructureBase: mixin_decorators.MixinClass<
     type?: stringOrWriterFunction | undefined;
     typeStructure: TypeStructures | undefined;
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ParameterDeclarationImpl
@@ -2976,7 +2977,7 @@ declare const PropertyAssignmentStructureBase: mixin_decorators.MixinClass<
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class PropertyAssignmentImpl
@@ -3020,7 +3021,7 @@ declare const PropertyDeclarationStructureBase: mixin_decorators.MixinClass<
     type?: stringOrWriterFunction | undefined;
     typeStructure: TypeStructures | undefined;
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class PropertyDeclarationImpl
@@ -3063,7 +3064,7 @@ declare const PropertySignatureStructureBase: mixin_decorators.MixinClass<
     type?: stringOrWriterFunction | undefined;
     typeStructure: TypeStructures | undefined;
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class PropertySignatureImpl
@@ -3099,7 +3100,7 @@ declare const SetAccessorDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class SetAccessorDeclarationImpl
@@ -3289,7 +3290,7 @@ declare const ShorthandPropertyAssignmentStructureBase: mixin_decorators.MixinCl
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class ShorthandPropertyAssignmentImpl
@@ -3316,7 +3317,7 @@ declare const SourceFileStructureBase: mixin_decorators.MixinClass<
     readonly statementsSequence: AugmentedStatementStructures[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class SourceFileImpl
@@ -3338,7 +3339,7 @@ declare const SpreadAssignmentStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class SpreadAssignmentImpl
@@ -3375,7 +3376,7 @@ declare const TypeAliasDeclarationStructureBase: mixin_decorators.MixinClass<
     readonly trailingTrivia: stringOrWriterFunction[];
     readonly typeParameters: (TypeParameterDeclarationImpl | string)[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class TypeAliasDeclarationImpl
@@ -3416,7 +3417,7 @@ declare const TypeParameterDeclarationStructureBase: mixin_decorators.MixinClass
     name: string;
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class TypeParameterDeclarationImpl
@@ -3462,7 +3463,7 @@ declare const VariableDeclarationStructureBase: mixin_decorators.MixinClass<
     type?: stringOrWriterFunction | undefined;
     typeStructure: TypeStructures | undefined;
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class VariableDeclarationImpl
@@ -3495,7 +3496,7 @@ declare const VariableStatementStructureBase: mixin_decorators.MixinClass<
     readonly leadingTrivia: stringOrWriterFunction[];
     readonly trailingTrivia: stringOrWriterFunction[];
   },
-  typeof StructureBase
+  typeof StandardStructureBase
 >;
 
 declare class VariableStatementImpl

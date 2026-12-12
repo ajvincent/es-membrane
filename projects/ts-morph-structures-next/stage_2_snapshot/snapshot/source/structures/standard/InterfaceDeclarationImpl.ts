@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -52,6 +51,7 @@ import {
   type StructureClassToJSON,
   TypeStructureSequence,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type CallSignatureDeclarationStructure,
@@ -76,7 +76,7 @@ const InterfaceDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     ExportableNodeStructureMixin,
@@ -86,7 +86,7 @@ const InterfaceDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class InterfaceDeclarationImpl
@@ -248,7 +248,7 @@ export class InterfaceDeclarationImpl
     rv.callSignatures = this.callSignatures;
     rv.constructSignatures = this.constructSignatures;
     rv.extends = this.extends.map((value) => {
-      return StructureBase[REPLACE_WRITER_WITH_STRING](value);
+      return StandardStructureBase[REPLACE_WRITER_WITH_STRING](value);
     });
     rv.getAccessors = this.getAccessors;
     rv.indexSignatures = this.indexSignatures;

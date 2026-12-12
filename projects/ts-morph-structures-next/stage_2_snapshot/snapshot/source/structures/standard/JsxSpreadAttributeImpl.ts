@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import {
@@ -12,6 +11,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type JsxSpreadAttributeStructure,
@@ -22,8 +22,8 @@ import type { Class } from "type-fest";
 //#endregion preamble
 const JsxSpreadAttributeStructureBase = MultiMixinBuilder<
   [StructureFields],
-  typeof StructureBase
->([StructureMixin], StructureBase);
+  typeof StandardStructureBase
+>([StructureMixin], StandardStructureBase);
 
 export class JsxSpreadAttributeImpl
   extends JsxSpreadAttributeStructureBase

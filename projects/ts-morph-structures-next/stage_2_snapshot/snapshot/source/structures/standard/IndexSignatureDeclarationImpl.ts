@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import {
   COPY_FIELDS,
@@ -34,6 +33,7 @@ import type {
   ExtractStructure,
   StructureClassToJSON,
 } from "../../internal-exports.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
   type IndexSignatureDeclarationStructure,
@@ -49,7 +49,7 @@ const IndexSignatureDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     ReadonlyableNodeStructureMixin,
@@ -57,7 +57,7 @@ const IndexSignatureDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class IndexSignatureDeclarationImpl
@@ -83,7 +83,7 @@ export class IndexSignatureDeclarationImpl
       get: function (): string | undefined {
         const type = keyTypeAccessors.type;
         return type !== undefined
-          ? StructureBase[REPLACE_WRITER_WITH_STRING](type)
+          ? StandardStructureBase[REPLACE_WRITER_WITH_STRING](type)
           : undefined;
       },
 

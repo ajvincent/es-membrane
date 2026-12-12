@@ -1,5 +1,4 @@
 //#region preamble
-import { StructureBase } from "../../base/StructureBase.js";
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 import { COPY_FIELDS } from "../../base/symbolKeys.js";
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
@@ -43,6 +42,7 @@ import type {
   StructureClassToJSON,
 } from "../../internal-exports.js";
 import { ParameterDeclarationImpl } from "./ParameterDeclarationImpl.js";
+import { StandardStructureBase } from "./StandardStructureBase.js";
 import { TypeParameterDeclarationImpl } from "./TypeParameterDeclarationImpl.js";
 import MultiMixinBuilder from "mixin-decorators";
 import {
@@ -63,7 +63,7 @@ const ConstructorDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureFields,
     StructureFields,
   ],
-  typeof StructureBase
+  typeof StandardStructureBase
 >(
   [
     ScopedNodeStructureMixin,
@@ -74,7 +74,7 @@ const ConstructorDeclarationStructureBase = MultiMixinBuilder<
     JSDocableNodeStructureMixin,
     StructureMixin,
   ],
-  StructureBase,
+  StandardStructureBase,
 );
 
 export class ConstructorDeclarationImpl
