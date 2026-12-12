@@ -188,7 +188,10 @@ type ClassMemberStructureImpls =
   | MethodDeclarationImpl
   | PropertyDeclarationImpl
   | SetAccessorDeclarationImpl;
-type ExpressionStructures = LiteralExpressionImpl | UnknownStringExpressionImpl;
+type ExpressionStructures =
+  | LiteralExpressionImpl
+  | QualifiedNameExpressionImpl
+  | UnknownStringExpressionImpl;
 type InterfaceMemberStructureImpls = TypeElementMemberStructureImpls;
 type JsxStructureImpls =
   | JsxAttributeImpl
@@ -4020,6 +4023,14 @@ declare class LiteralExpressionImpl extends ExpressionStructureBase<ExpressionSt
   protected [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
 }
 
+declare class QualifiedNameExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.QualifiedName> {
+  readonly kind = ExpressionStructureKind.QualifiedName;
+  readonly names: string[];
+  constructor(names: readonly string[]);
+  static clone(other: QualifiedNameExpressionImpl): QualifiedNameExpressionImpl;
+  protected [WRITER_FUNCTION_KEY](writer: CodeBlockWriter): void;
+}
+
 /** For unparsed strings the user provides.  You should never need to construct these manually. */
 declare class UnknownStringExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.UnknownString> {
   readonly kind = ExpressionStructureKind.UnknownString;
@@ -4050,6 +4061,7 @@ export {
   ExportDeclarationImpl,
   ExportManager,
   ExportSpecifierImpl,
+  ExpressionStructureKind,
   FunctionDeclarationImpl,
   FunctionDeclarationOverloadImpl,
   FunctionTypeStructureImpl,
@@ -4092,6 +4104,7 @@ export {
   PropertyAssignmentImpl,
   PropertyDeclarationImpl,
   PropertySignatureImpl,
+  QualifiedNameExpressionImpl,
   QualifiedNameTypeStructureImpl,
   SetAccessorDeclarationImpl,
   ShorthandPropertyAssignmentImpl,
@@ -4191,6 +4204,7 @@ export type {
   JsxSelfClosingElementStructureClassIfc,
   JsxSpreadAttributeStructureClassIfc,
   JsxStructureImpls,
+  KindedExpressionStructure,
   KindedStatementStructure,
   KindedTypeStructure,
   MemberedStatementsKey,

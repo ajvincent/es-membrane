@@ -1,5 +1,9 @@
 // This file is generated.  Do not edit.
 export {
+  ExpressionStructureKind,
+  type KindedExpressionStructure,
+} from "./base/ExpressionStructureKind.js";
+export {
   type KindedStatementStructure,
   StatementStructureKind,
 } from "./base/StatementStructureKind.js";
@@ -79,6 +83,7 @@ export type { VariableStatementStructureClassIfc } from "./interfaces/standard/V
 export type { ExpressionStructures } from "./structures/expression/ExpressionStructures.js";
 export { isExpressionStructure } from "./structures/expression/isExpressionStructure.js";
 export { LiteralExpressionImpl } from "./structures/expression/LiteralExpressionImpl.js";
+export { QualifiedNameExpressionImpl } from "./structures/expression/QualifiedNameExpressionImpl.js";
 export { UnknownStringExpressionImpl } from "./structures/expression/UnknownStringExpressionImpl.js";
 export { CallSignatureDeclarationImpl } from "./structures/standard/CallSignatureDeclarationImpl.js";
 export { ClassDeclarationImpl } from "./structures/standard/ClassDeclarationImpl.js";

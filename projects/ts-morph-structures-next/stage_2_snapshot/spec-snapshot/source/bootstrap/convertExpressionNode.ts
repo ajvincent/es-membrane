@@ -4,21 +4,25 @@ import {
 } from "ts-morph";
 
 import {
-  LiteralExpressionImpl,
-} from "#stage_two/snapshot/source/exports.js";
-
-import {
   convertExpressionNode
 } from "#stage_two/snapshot/source/bootstrap/convertExpressionNode.js";
 
 import {
+  ExpressionStructureKind,
+  type ExpressionStructures,
+  LiteralExpressionImpl,
+  isExpressionStructure,
+} from "#stage_two/snapshot/source/exports.js";
+
+import {
   InMemoryProject
 } from "../../support/inMemoryProject.js";
-import { ExpressionStructures } from "#stage_two/snapshot/source/structures/expression/ExpressionStructures.js";
-import { ExpressionStructureKind } from "#stage_two/snapshot/source/base/ExpressionStructureKind.js";
-import { serializeWriter } from "../../support/serializeWriter.js";
 
-describe("convertExpressionNode generates correct expressions, with type", () => {
+import {
+  serializeWriter
+} from "../../support/serializeWriter.js";
+
+describe("convertExpressionNode generates correct expressions:", () => {
   let statement: ExpressionStatement;
   let structure: ExpressionStructures | null;
 
@@ -37,6 +41,7 @@ describe("convertExpressionNode generates correct expressions, with type", () =>
   {
     statement.setExpression(rawExpression);
     structure = convertExpressionNode(statement.getExpression())!;
+    expect(isExpressionStructure(structure)).toBeTrue();
   }
 
   it("bigint literal", () => {
@@ -55,12 +60,27 @@ describe("convertExpressionNode generates correct expressions, with type", () =>
     }
   });
 
+  xit("identifiers", () => {
+
+  });
+
+  xit("null keyword", () => {
+
+  });
+
   it("number literal", () => {
     setExpression("14");
     expect(structure).toBeInstanceOf(LiteralExpressionImpl);
     if (structure?.kind === ExpressionStructureKind.Literal) {
       expect(structure.value).toBe(14);
     }
+  });
+
+  xit("property access", () => {
+    // Promise.resolve
+    // this.value
+    // super.property
+    // a.b.c
   });
 
   it("string keyword", () => {
@@ -81,11 +101,23 @@ describe("convertExpressionNode generates correct expressions, with type", () =>
     }
   });
 
+  xit("super keyword", () => {
+
+  });
+
+  xit("this keyword", () => {
+
+  });
+
   it("true keyword", () => {
     setExpression("true");
     expect(structure).toBeInstanceOf(LiteralExpressionImpl);
     if (structure?.kind === ExpressionStructureKind.Literal) {
       expect(structure.value).toBeTrue();
     }
+  });
+
+  xit("undefined keyword", () => {
+
   });
 });

@@ -83,4 +83,14 @@ describe("ExpressionStructure implementations:", () => {
       checkCloneAndRegistration(literal, LiteralExpressionImpl);
     });
   });
+
+  xit("QualifiedNameExpressionImpl", () => {
+    // a
+    // super
+    // this
+    // Promise.resolve
+    // super.myValue
+    // this.value
+    // a.b.c
+  });
 });

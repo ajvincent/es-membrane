@@ -12,7 +12,7 @@ import { ExpressionStructureClassesMap } from "../../base/ExpressionStructureCla
 
 /** For unparsed strings the user provides.  You should never need to construct these manually.  */
 export class LiteralExpressionImpl extends ExpressionStructureBase<ExpressionStructureKind.Literal> {
-  static clone(other: LiteralExpressionImpl): LiteralExpressionImpl {
+  public static clone(other: LiteralExpressionImpl): LiteralExpressionImpl {
     return new LiteralExpressionImpl(other.value);
   }
 

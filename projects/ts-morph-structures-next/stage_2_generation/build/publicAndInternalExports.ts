@@ -29,6 +29,20 @@ export default async function defineExistingExports(
 function definePublicExports(): void
 {
   publicExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/base/ExpressionStructureKind.ts"),
+    exportNames: ["ExpressionStructureKind"],
+    isDefaultExport: false,
+    isType: false
+  });
+
+  publicExports.addExports({
+    pathToExportedModule: pathToModule(distDir, "source/base/ExpressionStructureKind.ts"),
+    exportNames: ["KindedExpressionStructure"],
+    isDefaultExport: false,
+    isType: true
+  });
+
+  publicExports.addExports({
     pathToExportedModule: pathToModule(distDir, "source/base/StatementStructureKind.ts"),
     exportNames: ["StatementStructureKind"],
     isDefaultExport: false,

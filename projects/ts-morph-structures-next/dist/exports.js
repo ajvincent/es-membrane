@@ -3,6 +3,24 @@ import { StructureKind, CodeBlockWriter, printStructure, Node, SyntaxKind, Struc
 import MultiMixinBuilder from 'mixin-decorators';
 import path from 'node:path';
 
+var ExpressionStructureKind;
+(function (ExpressionStructureKind) {
+    ExpressionStructureKind[ExpressionStructureKind["UnknownString"] = 1000999999] = "UnknownString";
+    ExpressionStructureKind[ExpressionStructureKind["QualifiedName"] = 1001000000] = "QualifiedName";
+    ExpressionStructureKind[ExpressionStructureKind["Literal"] = 1001000001] = "Literal";
+    ExpressionStructureKind[ExpressionStructureKind["Call"] = 1001000002] = "Call";
+    ExpressionStructureKind[ExpressionStructureKind["Parentheses"] = 1001000003] = "Parentheses";
+    ExpressionStructureKind[ExpressionStructureKind["TypeArgumented"] = 1001000004] = "TypeArgumented";
+    ExpressionStructureKind[ExpressionStructureKind["Array"] = 1001000005] = "Array";
+    ExpressionStructureKind[ExpressionStructureKind["Function"] = 1001000006] = "Function";
+    ExpressionStructureKind[ExpressionStructureKind["Primitive"] = 1001000007] = "Primitive";
+    ExpressionStructureKind[ExpressionStructureKind["Unary"] = 1001000008] = "Unary";
+    ExpressionStructureKind[ExpressionStructureKind["Binary"] = 1001000009] = "Binary";
+    ExpressionStructureKind[ExpressionStructureKind["Ternary"] = 1001000010] = "Ternary";
+    ExpressionStructureKind[ExpressionStructureKind["Object"] = 1001000011] = "Object";
+    ExpressionStructureKind[ExpressionStructureKind["Template"] = 1001000012] = "Template";
+})(ExpressionStructureKind || (ExpressionStructureKind = {}));
+
 var StatementStructureKind;
 (function (StatementStructureKind) {
     StatementStructureKind[StatementStructureKind["UnknownString"] = 1002000000] = "UnknownString";
@@ -3523,26 +3541,10 @@ function defineProject() {
     return new Project(TSC_CONFIG);
 }
 
-var ExpressionStructureKind;
-(function (ExpressionStructureKind) {
-    ExpressionStructureKind[ExpressionStructureKind["UnknownString"] = 1000999999] = "UnknownString";
-    ExpressionStructureKind[ExpressionStructureKind["QualifiedName"] = 1001000000] = "QualifiedName";
-    ExpressionStructureKind[ExpressionStructureKind["Literal"] = 1001000001] = "Literal";
-    ExpressionStructureKind[ExpressionStructureKind["Call"] = 1001000002] = "Call";
-    ExpressionStructureKind[ExpressionStructureKind["Parentheses"] = 1001000003] = "Parentheses";
-    ExpressionStructureKind[ExpressionStructureKind["TypeArgumented"] = 1001000004] = "TypeArgumented";
-    ExpressionStructureKind[ExpressionStructureKind["Array"] = 1001000005] = "Array";
-    ExpressionStructureKind[ExpressionStructureKind["Function"] = 1001000006] = "Function";
-    ExpressionStructureKind[ExpressionStructureKind["Primitive"] = 1001000007] = "Primitive";
-    ExpressionStructureKind[ExpressionStructureKind["Unary"] = 1001000008] = "Unary";
-    ExpressionStructureKind[ExpressionStructureKind["Binary"] = 1001000009] = "Binary";
-    ExpressionStructureKind[ExpressionStructureKind["Ternary"] = 1001000010] = "Ternary";
-    ExpressionStructureKind[ExpressionStructureKind["Object"] = 1001000011] = "Object";
-    ExpressionStructureKind[ExpressionStructureKind["Template"] = 1001000012] = "Template";
-})(ExpressionStructureKind || (ExpressionStructureKind = {}));
-
 function isExpressionStructure(structure) {
     switch (structure.kind) {
+        case ExpressionStructureKind.Literal:
+        case ExpressionStructureKind.QualifiedName:
         case ExpressionStructureKind.UnknownString:
             return true;
     }
@@ -3587,6 +3589,22 @@ class LiteralExpressionImpl extends ExpressionStructureBase {
     }
 }
 ExpressionStructureClassesMap.set(ExpressionStructureKind.Literal, LiteralExpressionImpl);
+
+class QualifiedNameExpressionImpl extends ExpressionStructureBase {
+    static clone(other) {
+        return new QualifiedNameExpressionImpl(other.names);
+    }
+    kind = ExpressionStructureKind.QualifiedName;
+    names;
+    constructor(names) {
+        super();
+        this.names = names.slice();
+    }
+    [WRITER_FUNCTION_KEY](writer) {
+        writer.write(this.names.join("."));
+    }
+}
+ExpressionStructureClassesMap.set(ExpressionStructureKind.QualifiedName, QualifiedNameExpressionImpl);
 
 /** For unparsed strings the user provides.  You should never need to construct these manually.  */
 class UnknownStringExpressionImpl extends ExpressionStructureBase {
@@ -8265,4 +8283,4 @@ class MemberedTypeToClass {
 }
 _a = MemberedTypeToClass;
 
-export { ArrayTypeStructureImpl, BlockStatementImpl, CallSignatureDeclarationImpl, ClassDeclarationImpl, ClassFieldStatementsMap, ClassMembersMap, ClassStaticBlockDeclarationImpl, ClassSupportsStatementsFlags, ConditionalTypeStructureImpl, ConstructSignatureDeclarationImpl, ConstructorDeclarationImpl, ConstructorDeclarationOverloadImpl, DecoratorImpl, EnumDeclarationImpl, EnumMemberImpl, ExportAssignmentImpl, ExportDeclarationImpl, ExportManager, ExportSpecifierImpl, FunctionDeclarationImpl, FunctionDeclarationOverloadImpl, FunctionTypeStructureImpl, FunctionWriterStyle, GetAccessorDeclarationImpl, ImportAttributeImpl, ImportDeclarationImpl, ImportManager, ImportSpecifierImpl, ImportTypeStructureImpl, IndexSignatureDeclarationImpl, IndexedAccessTypeStructureImpl, InferTypeStructureImpl, InterfaceDeclarationImpl, IntersectionTypeStructureImpl, JSDocImpl, JSDocTagImpl, JsxAttributeImpl, JsxElementImpl, JsxSelfClosingElementImpl, JsxSpreadAttributeImpl, KeywordStatementEnum, KeywordStatementImpl, LiteralExpressionImpl, LiteralTypeStructureImpl, MappedTypeStructureImpl, MemberedObjectTypeStructureImpl, MemberedTypeToClass, MethodDeclarationImpl, MethodDeclarationOverloadImpl, MethodSignatureImpl, ModuleDeclarationImpl, NamedTupleMemberTypeStructureImpl, NumberTypeStructureImpl, OptionalTypeStructureImpl, ParameterDeclarationImpl, ParameterTypeStructureImpl, ParenthesesTypeStructureImpl, PrefixOperatorsTypeStructureImpl, PropertyAssignmentImpl, PropertyDeclarationImpl, PropertySignatureImpl, QualifiedNameTypeStructureImpl, SetAccessorDeclarationImpl, ShorthandPropertyAssignmentImpl, SourceFileImpl, SpreadAssignmentImpl, StatementStructureKind, StringTypeStructureImpl, TemplateLiteralTypeStructureImpl, TupleTypeStructureImpl, TypeAliasDeclarationImpl, TypeArgumentedTypeStructureImpl, TypeMembersMap, TypeParameterDeclarationImpl, TypePredicateTypeStructureImpl, TypeStructureKind, UnionTypeStructureImpl, UnknownStringExpressionImpl, UnknownStringStatementImpl, UnknownWriterStatementImpl, VariableDeclarationImpl, VariableStatementImpl, VoidNodeToStructureConsole, WriterTypeStructureImpl, forEachAugmentedStructureChild, getAugmentedStructure, isClassMemberStructure, isExpressionStructure, isJsxStructure, isObjectLiteralExpressionPropertyStructure, isStatementStructure, isStatementedStructure, isTSMorphStatementedStructure, isTypeElementMemberStructure, parseLiteralType };
+export { ArrayTypeStructureImpl, BlockStatementImpl, CallSignatureDeclarationImpl, ClassDeclarationImpl, ClassFieldStatementsMap, ClassMembersMap, ClassStaticBlockDeclarationImpl, ClassSupportsStatementsFlags, ConditionalTypeStructureImpl, ConstructSignatureDeclarationImpl, ConstructorDeclarationImpl, ConstructorDeclarationOverloadImpl, DecoratorImpl, EnumDeclarationImpl, EnumMemberImpl, ExportAssignmentImpl, ExportDeclarationImpl, ExportManager, ExportSpecifierImpl, ExpressionStructureKind, FunctionDeclarationImpl, FunctionDeclarationOverloadImpl, FunctionTypeStructureImpl, FunctionWriterStyle, GetAccessorDeclarationImpl, ImportAttributeImpl, ImportDeclarationImpl, ImportManager, ImportSpecifierImpl, ImportTypeStructureImpl, IndexSignatureDeclarationImpl, IndexedAccessTypeStructureImpl, InferTypeStructureImpl, InterfaceDeclarationImpl, IntersectionTypeStructureImpl, JSDocImpl, JSDocTagImpl, JsxAttributeImpl, JsxElementImpl, JsxSelfClosingElementImpl, JsxSpreadAttributeImpl, KeywordStatementEnum, KeywordStatementImpl, LiteralExpressionImpl, LiteralTypeStructureImpl, MappedTypeStructureImpl, MemberedObjectTypeStructureImpl, MemberedTypeToClass, MethodDeclarationImpl, MethodDeclarationOverloadImpl, MethodSignatureImpl, ModuleDeclarationImpl, NamedTupleMemberTypeStructureImpl, NumberTypeStructureImpl, OptionalTypeStructureImpl, ParameterDeclarationImpl, ParameterTypeStructureImpl, ParenthesesTypeStructureImpl, PrefixOperatorsTypeStructureImpl, PropertyAssignmentImpl, PropertyDeclarationImpl, PropertySignatureImpl, QualifiedNameExpressionImpl, QualifiedNameTypeStructureImpl, SetAccessorDeclarationImpl, ShorthandPropertyAssignmentImpl, SourceFileImpl, SpreadAssignmentImpl, StatementStructureKind, StringTypeStructureImpl, TemplateLiteralTypeStructureImpl, TupleTypeStructureImpl, TypeAliasDeclarationImpl, TypeArgumentedTypeStructureImpl, TypeMembersMap, TypeParameterDeclarationImpl, TypePredicateTypeStructureImpl, TypeStructureKind, UnionTypeStructureImpl, UnknownStringExpressionImpl, UnknownStringStatementImpl, UnknownWriterStatementImpl, VariableDeclarationImpl, VariableStatementImpl, VoidNodeToStructureConsole, WriterTypeStructureImpl, forEachAugmentedStructureChild, getAugmentedStructure, isClassMemberStructure, isExpressionStructure, isJsxStructure, isObjectLiteralExpressionPropertyStructure, isStatementStructure, isStatementedStructure, isTSMorphStatementedStructure, isTypeElementMemberStructure, parseLiteralType };

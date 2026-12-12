@@ -19,7 +19,8 @@ import type {
 import getTS_SourceFile from "#utilities/source/getTS_SourceFile.js";
 
 import {
-  TypeAliasDeclarationImpl,
+  type InterfaceDeclarationImpl,
+  type TypeAliasDeclarationImpl,
   TypeStructureKind,
   VoidNodeToStructureConsole,
   getAugmentedStructure,
@@ -57,6 +58,18 @@ export function getUnusedSyntaxKinds(
   return syntaxKindSet;
 }
 
+export function getUnusedExpressionKinds(
+  relativeFilePath: string,
+  functionName: string,
+): ReadonlySet<SyntaxKindProperty>
+{
+  const expressionsSet: Set<SyntaxKindProperty> = getExpressionSyntaxKinds();
+  const switchStmt: SwitchStatement = extractSwitchStatement(relativeFilePath, functionName);
+  removeUsedSyntaxKinds(expressionsSet, switchStmt);
+
+  return expressionsSet;
+}
+
 export function getUnusedKeywords(
   relativeFilePath: string,
   functionName: string,
@@ -91,6 +104,29 @@ function getSyntaxKindSet(
   });
 
   return syntaxKindSet;
+}
+
+function getExpressionSyntaxKinds(): Set<SyntaxKindProperty> {
+  const KindToExpressionIfc: InterfaceDeclarationImpl = getAugmentedStructure(
+    TS_MORPH_D.getInterfaceOrThrow("KindToExpressionMappings"),
+    VoidNodeToStructureConsole,
+    true,
+    StructureKind.Interface
+  ).rootStructure;
+
+  type SyntaxKindProperty = `SyntaxKind.${string}`;
+
+  const syntaxKinds: SyntaxKindProperty[] = [];
+
+  for (const { name } of KindToExpressionIfc.properties) {
+    assert(/^\[.+\]$/.test(name));
+    const innerName = name.substring(1, name.length - 1);
+    assert(/^SyntaxKind\./.test(innerName));
+    syntaxKinds.push(innerName as SyntaxKindProperty);
+  }
+  syntaxKinds.sort();
+
+  return new Set(syntaxKinds);
 }
 
 function getKeywordSyntaxKinds(): Set<SyntaxKindProperty> {

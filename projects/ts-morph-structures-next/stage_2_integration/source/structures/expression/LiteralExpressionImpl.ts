@@ -26,7 +26,7 @@ import {
 export class LiteralExpressionImpl
 extends ExpressionStructureBase<ExpressionStructureKind.Literal>
 {
-  static clone(
+  public static clone(
     other: LiteralExpressionImpl
   ): LiteralExpressionImpl
   {
