@@ -2,6 +2,31 @@ import assert from "node:assert/strict";
 
 import { StructureKind } from "ts-morph";
 
+import { ConstructorDeclarationImpl } from "../structures/standard/ConstructorDeclarationImpl.js";
+
+import type { GetAccessorDeclarationImpl } from "../structures/standard/GetAccessorDeclarationImpl.js";
+
+import type { InterfaceDeclarationImpl } from "../structures/standard/InterfaceDeclarationImpl.js";
+
+import type { MethodDeclarationImpl } from "../structures/standard/MethodDeclarationImpl.js";
+
+import type { MethodSignatureImpl } from "../structures/standard/MethodSignatureImpl.js";
+
+import type { ParameterDeclarationImpl } from "../structures/standard/ParameterDeclarationImpl.js";
+
+import type { PropertyDeclarationImpl } from "../structures/standard/PropertyDeclarationImpl.js";
+
+import type { PropertySignatureImpl } from "../structures/standard/PropertySignatureImpl.js";
+
+import type { SetAccessorDeclarationImpl } from "../structures/standard/SetAccessorDeclarationImpl.js";
+
+import type { MemberedObjectTypeStructureImpl } from "../structures/type/MemberedObjectTypeStructureImpl.js";
+
+import ClassFieldStatementsMap from "./ClassFieldStatementsMap.js";
+import ClassMembersMap from "./ClassMembersMap.js";
+import MemberedStatementsKeyClass from "./MemberedStatementsKeyClass.js";
+import TypeMembersMap from "./TypeMembersMap.js";
+
 import type {
   ClassAbstractMemberQuestion,
   ClassAsyncMethodQuestion,
@@ -9,28 +34,12 @@ import type {
   ClassMemberImpl,
   ClassScopeMemberQuestion,
   ClassStatementsGetter,
-  GetAccessorDeclarationImpl,
   IndexSignatureResolver,
-  InterfaceDeclarationImpl,
-  MethodDeclarationImpl,
-  MethodSignatureImpl,
   MemberedStatementsKey,
-  MemberedObjectTypeStructureImpl,
   NamedTypeMemberImpl,
-  ParameterDeclarationImpl,
-  PropertyDeclarationImpl,
-  PropertySignatureImpl,
-  SetAccessorDeclarationImpl,
   TypeMemberImpl,
   stringWriterOrStatementImpl,
-} from "../exports.js";
-
-import { ConstructorDeclarationImpl } from "../structures/standard/ConstructorDeclarationImpl.js";
-
-import ClassFieldStatementsMap from "./ClassFieldStatementsMap.js";
-import ClassMembersMap from "./ClassMembersMap.js";
-import MemberedStatementsKeyClass from "./MemberedStatementsKeyClass.js";
-import TypeMembersMap from "./TypeMembersMap.js";
+} from "./types/toolbox.js";
 
 /** @internal */
 interface ClassMembersByKind {

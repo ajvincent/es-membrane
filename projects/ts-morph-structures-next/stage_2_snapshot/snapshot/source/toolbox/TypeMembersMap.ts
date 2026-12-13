@@ -4,15 +4,6 @@ import { type KindedStructure, StructureKind } from "ts-morph";
 
 import type { Simplify } from "type-fest";
 
-import type {
-  JSDocImpl,
-  InterfaceDeclarationImpl,
-  IndexSignatureDeclarationImpl,
-  MemberedObjectTypeStructureImpl,
-  NamedTypeMemberImpl,
-  TypeMemberImpl,
-} from "../exports.js";
-
 import { StructureClassesMap } from "../base/StructureClassesMap.js";
 
 import { TypeStructureClassesMap } from "../base/TypeStructureClassesMap.js";
@@ -20,6 +11,12 @@ import { TypeStructureClassesMap } from "../base/TypeStructureClassesMap.js";
 import { TypeStructureKind } from "../base/TypeStructureKind.js";
 
 import { GetAccessorDeclarationImpl } from "../structures/standard/GetAccessorDeclarationImpl.js";
+
+import type { IndexSignatureDeclarationImpl } from "../structures/standard/IndexSignatureDeclarationImpl.js";
+
+import type { InterfaceDeclarationImpl } from "../structures/standard/InterfaceDeclarationImpl.js";
+
+import type { JSDocImpl } from "../structures/standard/JSDocImpl.js";
 
 import { MethodSignatureImpl } from "../structures/standard/MethodSignatureImpl.js";
 
@@ -32,12 +29,15 @@ import { SetAccessorDeclarationImpl } from "../structures/standard/SetAccessorDe
 import {
   FunctionTypeStructureImpl,
   LiteralTypeStructureImpl,
+  type MemberedObjectTypeStructureImpl,
   type ParameterTypeStructureImpl,
   type TypeStructures,
   UnionTypeStructureImpl,
 } from "../structures/type/allTypeStructures.js";
 
 import OrderedMap from "./OrderedMap.js";
+
+import type { NamedTypeMemberImpl, TypeMemberImpl } from "./types/toolbox.js";
 
 /**
  * A map for members of `InterfaceDeclarationImpl` and `MemberedObjectTypeStructureImpl`.  This

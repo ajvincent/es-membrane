@@ -1,8 +1,8 @@
 import type { CodeBlockWriter } from "ts-morph";
 
-import type { TypeParameterDeclarationImpl } from "../../exports.js";
-
 import type { TypeStructureKind } from "../../base/TypeStructureKind.js";
+
+import type { TypeParameterDeclarationImpl } from "../standard/TypeParameterDeclarationImpl.js";
 
 import TypeStructuresBase from "./TypeStructuresBase.js";
 

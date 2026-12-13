@@ -3,12 +3,12 @@ import type {
 } from "ts-morph";
 
 import type {
-  TypeParameterDeclarationImpl,
-} from "../../../snapshot/source/exports.js";
-
-import type {
   TypeStructureKind
 } from "../../base/TypeStructureKind.js"
+
+import type {
+  TypeParameterDeclarationImpl,
+} from "../standard/TypeParameterDeclarationImpl.js";
 
 import TypeStructuresBase from "./TypeStructuresBase.js"
 

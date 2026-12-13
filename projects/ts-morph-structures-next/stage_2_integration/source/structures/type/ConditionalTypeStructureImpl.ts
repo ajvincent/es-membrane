@@ -2,11 +2,6 @@ import type {
   CodeBlockWriter,
 } from "ts-morph";
 
-import type {
-  AugmentedStructures,
-  TypeStructures,
-} from "../../../snapshot/source/exports.js";
-
 import {
   TypeStructureClassesMap
 } from "../../base/TypeStructureClassesMap.js";
@@ -18,6 +13,10 @@ import {
 import {
   STRUCTURE_CHILDREN
 } from "../../base/symbolKeys.js";
+
+import type {
+  AugmentedStructures,
+} from "../../types/AugmentedStructures.js";
 
 import type {
   CloneableTypeStructure,
@@ -32,6 +31,10 @@ import {
 } from "./LiteralTypeStructureImpl.js";
 
 import TypeStructuresBase from "./TypeStructuresBase.js";
+
+import type {
+  TypeStructures,
+} from "./TypeStructures.js";
 
 export interface ConditionalTypeStructureParts
 {

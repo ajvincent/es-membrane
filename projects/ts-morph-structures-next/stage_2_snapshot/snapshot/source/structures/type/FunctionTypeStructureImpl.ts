@@ -1,8 +1,6 @@
 // #region preamble
 import { StructureKind, type CodeBlockWriter } from "ts-morph";
 
-import type { AugmentedStructures, TypeStructures } from "../../exports.js";
-
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
@@ -10,6 +8,8 @@ import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
 import { TypeStructureKind } from "../../base/TypeStructureKind.js";
 
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
+
+import type { AugmentedStructures } from "../../types/AugmentedStructures.js";
 
 import type { CloneableTypeStructure } from "../../types/CloneableStructure.js";
 
@@ -20,6 +20,8 @@ import { WRITER_FUNCTION_KEY } from "../WriterStructuresBase.js";
 import { ParameterTypeStructureImpl } from "./ParameterTypeStructureImpl.js";
 
 import { PrefixOperatorsTypeStructureImpl } from "./PrefixOperatorsTypeStructureImpl.js";
+
+import type { TypeStructures } from "./TypeStructures.js";
 
 import TypeStructuresWithTypeParameters from "./TypeStructuresWithTypeParameters.js";
 // #endregion preamble

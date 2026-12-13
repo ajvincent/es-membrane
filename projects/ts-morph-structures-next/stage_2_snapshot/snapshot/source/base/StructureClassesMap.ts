@@ -7,9 +7,11 @@ import {
   type Structures,
 } from "ts-morph";
 
-import type { StructureImpls, stringOrWriterFunction } from "../exports.js";
+import type { CloneableStructure } from "../types/CloneableStructure.js";
 
-import { type CloneableStructure } from "../internal-exports.js";
+import type { StructureImpls } from "../types/StructureImplUnions.js";
+
+import type { stringOrWriterFunction } from "../types/stringOrWriterFunction.js";
 
 type ValueOrArray<T> = T | readonly T[];
 

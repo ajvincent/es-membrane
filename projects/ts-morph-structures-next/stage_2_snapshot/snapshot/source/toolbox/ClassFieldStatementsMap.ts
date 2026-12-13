@@ -1,4 +1,4 @@
-import type { ClassFieldStatement } from "../exports.js";
+import type { ClassFieldStatement } from "./types/toolbox.js";
 
 type keyPair = { fieldName: string; statementGroup: string };
 

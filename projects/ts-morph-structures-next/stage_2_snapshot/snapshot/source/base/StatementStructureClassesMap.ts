@@ -2,15 +2,16 @@ import { StructureKind } from "ts-morph";
 
 import type { Class } from "type-fest";
 
-import type {
-  AugmentedStatementStructures,
-  KindedStatementStructure,
-  StatementStructureKind,
-} from "../exports.js";
+import type { AugmentedStatementStructures } from "../structures/statement/AugmentedStatements.js";
 
-import type { CloneableStatementStructure } from "../internal-exports.js";
+import type { CloneableStatementStructure } from "../types/CloneableStructure.js";
 
 import { StructureClassesMap } from "./StructureClassesMap.js";
+
+import type {
+  KindedStatementStructure,
+  StatementStructureKind,
+} from "./StatementStructureKind.js";
 
 class StatementStructureClassesMapClass extends Map<
   StatementStructureKind,

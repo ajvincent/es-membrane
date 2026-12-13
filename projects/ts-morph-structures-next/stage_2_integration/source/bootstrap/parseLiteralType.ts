@@ -11,7 +11,7 @@ import {
 
 import type {
   TypeStructures,
-} from "../../snapshot/source/exports.js";
+} from "../structures/type/TypeStructures.js";
 
 import getAugmentedStructure from "./getAugmentedStructure.js";
 import {

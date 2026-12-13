@@ -1,20 +1,16 @@
 import { KindedStructure, StructureKind } from "ts-morph";
 
-import type {
-  ClassDeclarationImpl,
-  ClassMemberImpl,
-  NamedClassMemberImpl,
-  ConstructorDeclarationImpl,
-  JSDocImpl,
-  NamedTypeMemberImpl,
-  TypeMemberImpl,
-} from "../exports.js";
-
 import { StructureClassesMap } from "../base/StructureClassesMap.js";
 
 import { TypeStructureClassesMap } from "../base/TypeStructureClassesMap.js";
 
+import type { ClassDeclarationImpl } from "../structures/standard/ClassDeclarationImpl.js";
+
+import type { ConstructorDeclarationImpl } from "../structures/standard/ConstructorDeclarationImpl.js";
+
 import { GetAccessorDeclarationImpl } from "../structures/standard/GetAccessorDeclarationImpl.js";
+
+import type { JSDocImpl } from "../structures/standard/JSDocImpl.js";
 
 import { MethodDeclarationImpl } from "../structures/standard/MethodDeclarationImpl.js";
 
@@ -25,7 +21,15 @@ import { PropertyDeclarationImpl } from "../structures/standard/PropertyDeclarat
 import { SetAccessorDeclarationImpl } from "../structures/standard/SetAccessorDeclarationImpl.js";
 
 import ClassFieldStatementsMap from "./ClassFieldStatementsMap.js";
+
 import OrderedMap from "./OrderedMap.js";
+
+import type {
+  ClassMemberImpl,
+  NamedClassMemberImpl,
+  NamedTypeMemberImpl,
+  TypeMemberImpl,
+} from "./types/toolbox.js";
 
 /**
  * A map for class methods, properties, accessors and a constructor.  This doesn't

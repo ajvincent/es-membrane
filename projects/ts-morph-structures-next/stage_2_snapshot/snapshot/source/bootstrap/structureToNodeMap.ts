@@ -1,13 +1,13 @@
 // #region preamble
 import type { Node } from "ts-morph";
 
-import type { StructureImpls } from "../exports.js";
+import type { AugmentedStructures } from "../types/AugmentedStructures.js";
 
-import type { NodeWithStructures } from "./types/conversions.js";
+import type { StructureImpls } from "../types/StructureImplUnions.js";
 
 import { AugmentedStructureAndNodeData } from "./StructureToNodeData/Augmented.js";
 
-import { AugmentedStructures } from "../types/AugmentedStructures.js";
+import type { NodeWithStructures } from "./types/conversions.js";
 // #endregion preamble
 
 interface MapAndRootStructure {

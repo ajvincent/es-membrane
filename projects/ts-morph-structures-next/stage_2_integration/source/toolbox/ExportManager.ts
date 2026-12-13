@@ -3,12 +3,7 @@ import path from "node:path";
 
 import type {
   AddExportContext,
-} from "../../snapshot/source/exports.js";
-
-import {
-  DefaultMap,
-  DefaultWeakMap,
-} from "../../snapshot/source/internal-exports.js";
+} from "./types/toolbox.js";
 
 import {
   ExportDeclarationImpl
@@ -17,6 +12,11 @@ import {
 import {
   ExportSpecifierImpl,
 } from "../structures/standard/ExportSpecifierImpl.js";
+
+import {
+  DefaultMap,
+  DefaultWeakMap
+} from "../toolbox/DefaultMap.js";
 
 // #endregion preamble
 

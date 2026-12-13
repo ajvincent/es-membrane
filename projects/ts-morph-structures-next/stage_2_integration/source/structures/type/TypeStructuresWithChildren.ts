@@ -3,16 +3,16 @@ import type {
 } from "ts-morph";
 
 import type {
-  AugmentedStructures,
-} from "../../../snapshot/source/exports.js";
-
-import type {
   TypeStructureKind
 } from "../../base/TypeStructureKind.js"
 
 import {
   STRUCTURE_CHILDREN
 } from "../../base/symbolKeys.js";
+
+import type {
+  AugmentedStructures,
+} from "../../types/AugmentedStructures.js";
 
 import {
   WRITER_FUNCTION_KEY

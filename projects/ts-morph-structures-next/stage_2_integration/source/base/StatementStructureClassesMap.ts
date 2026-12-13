@@ -7,16 +7,21 @@ import type {
 } from "type-fest";
 
 import type {
-  AugmentedStatementStructures,
-  KindedStatementStructure,
-  StatementStructureKind,
-} from "../../snapshot/source/exports.js";
+  AugmentedStatementStructures
+} from "../structures/statement/AugmentedStatements.js";
 
 import type {
   CloneableStatementStructure
-} from "../../snapshot/source/internal-exports.js";
+} from "../types/CloneableStructure.js";
 
-import { StructureClassesMap } from "./StructureClassesMap.js";
+import {
+  StructureClassesMap
+} from "./StructureClassesMap.js";
+
+import type {
+  KindedStatementStructure,
+  StatementStructureKind,
+} from "./StatementStructureKind.js";
 
 class StatementStructureClassesMapClass extends Map<
   StatementStructureKind,

@@ -4,7 +4,7 @@ import type {
 
 import type {
   NodeToStructureConsole
-} from "../../snapshot/source/exports.js";
+} from "./types/conversions.js";
 
 export function VoidNodeToStructureConsole(
   message: string,

@@ -4,20 +4,20 @@ import type {
 } from "ts-morph";
 
 import type {
-  StructureImpls,
-} from "../../snapshot/source/exports.js";
+  AugmentedStructures,
+} from "../types/AugmentedStructures.js";
 
 import type {
-  NodeWithStructures,
-} from "./types/conversions.js";
+  StructureImpls,
+} from "../types/StructureImplUnions.js";
 
 import {
   AugmentedStructureAndNodeData,
 } from "./StructureToNodeData/Augmented.js";
 
-import {
-  AugmentedStructures,
-} from "../types/AugmentedStructures.js";
+import type {
+  NodeWithStructures,
+} from "./types/conversions.js";
 // #endregion preamble
 
 interface MapAndRootStructure {

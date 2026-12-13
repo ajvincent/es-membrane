@@ -1,7 +1,7 @@
 import type {
   MemberedStatementsKey,
   TypeMemberImpl,
-} from "../../snapshot/source/exports.js";
+} from "./types/toolbox.js";
 
 /** @internal */
 export default

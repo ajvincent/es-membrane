@@ -6,8 +6,9 @@ import type {
   TypeNode,
 } from "ts-morph";
 
-import type { StructureImpls, TypeStructuresOrNull } from "../../exports.js";
+import type { TypeStructuresOrNull } from "../../structures/type/TypeStructures.js";
 
+import type { StructureImpls } from "../../types/StructureImplUnions.js";
 export type NodeWithStructures = Node & {
   getStructure(): Structures;
 };

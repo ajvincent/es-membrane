@@ -7,10 +7,12 @@ import type {
 } from "ts-morph";
 
 import type {
-  StructureImpls,
   TypeStructuresOrNull
-} from "../../../snapshot/source/exports.js";
+} from "../../structures/type/TypeStructures.js";
 
+import type {
+  StructureImpls
+} from "../../types/StructureImplUnions.js";
 export type NodeWithStructures = Node & {
   getStructure(): Structures;
 }

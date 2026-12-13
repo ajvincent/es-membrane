@@ -2,13 +2,13 @@ import type { Class } from "type-fest";
 
 import type { OptionalKind, Structure } from "ts-morph";
 
-import type {
-  AugmentedStatementStructures,
-  StructureImpls,
-  TypeStructures,
-} from "../exports.js";
-
 import type { ExpressionStructures } from "../structures/expression/ExpressionStructures.ts";
+
+import type { AugmentedStatementStructures } from "../structures/statement/AugmentedStatements.ts";
+
+import type { TypeStructures } from "../structures/type/TypeStructures.ts";
+
+import type { StructureImpls } from "./StructureImplUnions.js";
 
 export type CloneableStructure<
   Base extends Structure,

@@ -9,7 +9,7 @@ import {
   type TypeAliasDeclaration,
 } from "ts-morph";
 
-import type { TypeStructures } from "../exports.js";
+import type { TypeStructures } from "../structures/type/TypeStructures.js";
 
 import getAugmentedStructure from "./getAugmentedStructure.js";
 import { VoidNodeToStructureConsole } from "./typeNodeConsoles.js";

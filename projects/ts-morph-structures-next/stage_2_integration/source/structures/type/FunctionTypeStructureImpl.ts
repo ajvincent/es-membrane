@@ -4,11 +4,6 @@ import {
   type CodeBlockWriter,
 } from "ts-morph";
 
-import type {
-  AugmentedStructures,
-  TypeStructures,
-} from "../../../snapshot/source/exports.js";
-
 import {
   StructureClassesMap
 } from "../../base/StructureClassesMap.js";
@@ -24,6 +19,10 @@ import {
 import {
   STRUCTURE_CHILDREN
 } from "../../base/symbolKeys.js";
+
+import type {
+  AugmentedStructures,
+} from "../../types/AugmentedStructures.js";
 
 import type {
   CloneableTypeStructure,
@@ -44,6 +43,10 @@ import {
 import {
   PrefixOperatorsTypeStructureImpl
 } from "./PrefixOperatorsTypeStructureImpl.js";
+
+import type {
+  TypeStructures,
+} from "./TypeStructures.js";
 
 import TypeStructuresWithTypeParameters from "./TypeStructuresWithTypeParameters.js";
 // #endregion preamble

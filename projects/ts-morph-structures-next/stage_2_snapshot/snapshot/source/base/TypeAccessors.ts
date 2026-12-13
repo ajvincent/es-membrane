@@ -1,19 +1,19 @@
 //#region preamble
 import type { TypedNodeStructure } from "ts-morph";
 
-import type {
-  TypeStructures,
-  TypedNodeTypeStructure,
-  stringOrWriterFunction,
-} from "../exports.js";
-
 import { DEREGISTER_WRITER } from "../structures/WriterStructuresBase.js";
 
 import { LiteralTypeStructureImpl } from "../structures/type/LiteralTypeStructureImpl.js";
 
+import type { TypeStructures } from "../structures/type/TypeStructures.js";
+
 import TypeStructuresBase from "../structures/type/TypeStructuresBase.js";
 
 import { WriterTypeStructureImpl } from "../structures/type/WriterTypeStructureImpl.js";
+
+import type { TypedNodeTypeStructure } from "../types/TypeAndTypeStructureInterfaces.js";
+
+import type { stringOrWriterFunction } from "../types/stringOrWriterFunction.js";
 
 import { TypeStructureClassesMap } from "./TypeStructureClassesMap.js";
 

@@ -1,4 +1,4 @@
-import type { MemberedStatementsKey, TypeMemberImpl } from "../exports.js";
+import type { MemberedStatementsKey, TypeMemberImpl } from "./types/toolbox.js";
 
 /** @internal */
 export default class MemberedStatementsKeyClass implements MemberedStatementsKey {

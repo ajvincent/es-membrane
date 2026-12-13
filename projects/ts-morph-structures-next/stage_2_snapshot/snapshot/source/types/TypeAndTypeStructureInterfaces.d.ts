@@ -1,6 +1,8 @@
-import type { TypeStructures, stringOrWriterFunction } from "../exports.js";
+import type { TypeStructureSequence } from "../base/TypeStructureSequence.ts";
 
-import type { TypeStructureSequence } from "../internal-exports.ts";
+import type { TypeStructures } from "../structures/type/TypeStructures.ts";
+
+import type { stringOrWriterFunction } from "./stringOrWriterFunction.js";
 
 export interface TypedNodeTypeStructure {
   typeStructure: TypeStructures | undefined;

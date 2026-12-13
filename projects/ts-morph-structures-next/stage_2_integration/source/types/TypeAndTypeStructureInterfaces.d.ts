@@ -1,11 +1,14 @@
 import type {
-  TypeStructures,
-  stringOrWriterFunction,
-} from "../../snapshot/source/exports.js";
+  TypeStructureSequence
+} from "../base/TypeStructureSequence.ts";
 
 import type {
-  TypeStructureSequence
-} from "../../snapshot/source/internal-exports.ts";
+  TypeStructures,
+} from "../structures/type/TypeStructures.ts";
+
+import type {
+  stringOrWriterFunction
+} from "./stringOrWriterFunction.js";
 
 export interface TypedNodeTypeStructure
 {

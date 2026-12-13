@@ -4,12 +4,6 @@ import {
   printStructure,
 } from "ts-morph";
 
-import type {
-  AugmentedStructures,
-  JSDocImpl,
-  TypeStructures,
-} from "../../../snapshot/source/exports.js";
-
 import {
   StructureClassesMap
 } from "../../base/StructureClassesMap.js";
@@ -27,12 +21,24 @@ import {
 } from "../../base/symbolKeys.js";
 
 import type {
+  AugmentedStructures,
+} from "../../types/AugmentedStructures.js";
+
+import type {
   CloneableTypeStructure,
 } from "../../types/CloneableStructure.js";
 
 import {
   WRITER_FUNCTION_KEY
 } from "../WriterStructuresBase.js";
+
+import type {
+  JSDocImpl,
+} from "../standard/JSDocImpl.js";
+
+import type {
+  TypeStructures,
+} from "./TypeStructures.js";
 
 import TypeStructuresBase from "./TypeStructuresBase.js";
 

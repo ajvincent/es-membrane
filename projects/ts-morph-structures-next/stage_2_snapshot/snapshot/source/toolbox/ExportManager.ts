@@ -1,13 +1,13 @@
 // #region preamble
 import path from "node:path";
 
-import type { AddExportContext } from "../exports.js";
-
-import { DefaultMap, DefaultWeakMap } from "../internal-exports.js";
+import type { AddExportContext } from "./types/toolbox.js";
 
 import { ExportDeclarationImpl } from "../structures/standard/ExportDeclarationImpl.js";
 
 import { ExportSpecifierImpl } from "../structures/standard/ExportSpecifierImpl.js";
+
+import { DefaultMap, DefaultWeakMap } from "../toolbox/DefaultMap.js";
 
 // #endregion preamble
 

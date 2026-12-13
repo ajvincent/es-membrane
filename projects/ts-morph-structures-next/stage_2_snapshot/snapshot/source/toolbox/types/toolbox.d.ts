@@ -1,19 +1,28 @@
 import type { Scope, WriterFunction } from "ts-morph";
 
-import type {
-  CallSignatureDeclarationImpl,
-  ConstructorDeclarationImpl,
-  ConstructSignatureDeclarationImpl,
-  GetAccessorDeclarationImpl,
-  IndexSignatureDeclarationImpl,
-  MethodDeclarationImpl,
-  MethodSignatureImpl,
-  PropertyDeclarationImpl,
-  PropertySignatureImpl,
-  SetAccessorDeclarationImpl,
-  StatementStructureImpls,
-  stringOrWriterFunction,
-} from "../../exports.js";
+import type { CallSignatureDeclarationImpl } from "../../structures/standard/CallSignatureDeclarationImpl.js";
+
+import type { ConstructorDeclarationImpl } from "../../structures/standard/ConstructorDeclarationImpl.js";
+
+import type { ConstructSignatureDeclarationImpl } from "../../structures/standard/ConstructSignatureDeclarationImpl.js";
+
+import type { GetAccessorDeclarationImpl } from "../../structures/standard/GetAccessorDeclarationImpl.js";
+
+import type { IndexSignatureDeclarationImpl } from "../../structures/standard/IndexSignatureDeclarationImpl.js";
+
+import type { MethodDeclarationImpl } from "../../structures/standard/MethodDeclarationImpl.js";
+
+import type { MethodSignatureImpl } from "../../structures/standard/MethodSignatureImpl.js";
+
+import type { PropertyDeclarationImpl } from "../../structures/standard/PropertyDeclarationImpl.js";
+
+import type { PropertySignatureImpl } from "../../structures/standard/PropertySignatureImpl.js";
+
+import type { SetAccessorDeclarationImpl } from "../../structures/standard/SetAccessorDeclarationImpl.js";
+
+import type { StatementStructureImpls } from "../../types/StructureImplUnions.js";
+
+import type { stringOrWriterFunction } from "../../types/stringOrWriterFunction.js";
 
 /** A description of the exports to add. */
 export interface AddExportContext {

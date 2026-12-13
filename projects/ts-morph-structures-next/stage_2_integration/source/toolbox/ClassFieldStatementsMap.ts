@@ -1,6 +1,6 @@
 import type {
   ClassFieldStatement
-} from "../../snapshot/source/exports.js";
+} from "./types/toolbox.js";
 
 type keyPair = {fieldName: string, statementGroup: string};
 

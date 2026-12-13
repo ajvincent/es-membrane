@@ -10,13 +10,16 @@ import {
 } from "ts-morph";
 
 import type {
-  StructureImpls,
-  stringOrWriterFunction,
-} from "../../snapshot/source/exports.js";
+  CloneableStructure
+} from "../types/CloneableStructure.js";
 
-import {
-  type CloneableStructure
-} from "../../snapshot/source/internal-exports.js";
+import type {
+  StructureImpls
+} from "../types/StructureImplUnions.js";
+
+import type {
+  stringOrWriterFunction,
+} from "../types/stringOrWriterFunction.js";
 
 type ValueOrArray<T> = T | readonly T[];
 

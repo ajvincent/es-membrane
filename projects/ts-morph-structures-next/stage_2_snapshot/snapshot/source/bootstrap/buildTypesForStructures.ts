@@ -12,25 +12,27 @@ import type {
   TypedNode,
 } from "ts-morph";
 
+import type { TypeStructureSequence } from "../base/TypeStructureSequence.js";
+
+import type { ClassDeclarationImpl } from "../structures/standard/ClassDeclarationImpl.js";
+
+import type { InterfaceDeclarationImpl } from "../structures/standard/InterfaceDeclarationImpl.js";
+
+import type {
+  TypeStructures,
+  TypeStructuresOrNull,
+} from "../structures/type/TypeStructures.js";
+
+import type { AugmentedStructures } from "../types/AugmentedStructures.js";
+
+import type { StructureImpls } from "../types/StructureImplUnions.js";
+
 import type {
   ConversionFailureMessage,
   SubstructureResolver,
   TypeNodeToTypeStructure,
   NodeToStructureConsole,
 } from "./types/conversions.js";
-
-import type {
-  ClassDeclarationImpl,
-  InterfaceDeclarationImpl,
-  StructureImpls,
-  TypeStructures,
-  TypeStructuresOrNull,
-} from "../exports.js";
-
-import type { TypeStructureSequence } from "../base/TypeStructureSequence.js";
-
-import type { AugmentedStructures } from "../types/AugmentedStructures.js";
-
 // #endregion preamble
 
 type TypeStructureKey<Key extends string> = {

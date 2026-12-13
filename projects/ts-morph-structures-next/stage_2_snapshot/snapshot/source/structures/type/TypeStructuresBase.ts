@@ -1,5 +1,3 @@
-import type { AugmentedStructures } from "../../exports.js";
-
 import {
   GET_OUTER_TYPE,
   type InnerTypeElement,
@@ -11,6 +9,8 @@ import type {
 } from "../../base/TypeStructureKind.js";
 
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
+
+import type { AugmentedStructures } from "../../types/AugmentedStructures.js";
 
 import type { stringOrWriterFunction } from "../../types/stringOrWriterFunction.js";
 

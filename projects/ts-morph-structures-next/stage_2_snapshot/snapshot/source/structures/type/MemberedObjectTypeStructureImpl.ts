@@ -1,23 +1,28 @@
 import { CodeBlockWriter, StructureKind, Writers } from "ts-morph";
 
-import type {
-  AugmentedStructures,
-  CallSignatureDeclarationImpl,
-  ConstructSignatureDeclarationImpl,
-  GetAccessorDeclarationImpl,
-  IndexSignatureDeclarationImpl,
-  MethodSignatureImpl,
-  PropertySignatureImpl,
-  SetAccessorDeclarationImpl,
-} from "../../exports.js";
-
-import { TypeStructureKind } from "../../base/TypeStructureKind.js";
-
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
 
+import { TypeStructureKind } from "../../base/TypeStructureKind.js";
+
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
+
+import type { AugmentedStructures } from "../../types/AugmentedStructures.js";
+
+import type { CallSignatureDeclarationImpl } from "../standard/CallSignatureDeclarationImpl.js";
+
+import type { ConstructSignatureDeclarationImpl } from "../standard/ConstructSignatureDeclarationImpl.js";
+
+import type { GetAccessorDeclarationImpl } from "../standard/GetAccessorDeclarationImpl.js";
+
+import type { IndexSignatureDeclarationImpl } from "../standard/IndexSignatureDeclarationImpl.js";
+
+import type { MethodSignatureImpl } from "../standard/MethodSignatureImpl.js";
+
+import type { PropertySignatureImpl } from "../standard/PropertySignatureImpl.js";
+
+import type { SetAccessorDeclarationImpl } from "../standard/SetAccessorDeclarationImpl.js";
 
 import type { CloneableTypeStructure } from "../../types/CloneableStructure.js";
 

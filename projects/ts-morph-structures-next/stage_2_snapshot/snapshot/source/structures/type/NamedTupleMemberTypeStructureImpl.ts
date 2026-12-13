@@ -1,11 +1,5 @@
 import { type CodeBlockWriter, StructureKind, printStructure } from "ts-morph";
 
-import type {
-  AugmentedStructures,
-  JSDocImpl,
-  TypeStructures,
-} from "../../exports.js";
-
 import { StructureClassesMap } from "../../base/StructureClassesMap.js";
 
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
@@ -14,9 +8,15 @@ import { TypeStructureKind } from "../../base/TypeStructureKind.js";
 
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
 
+import type { AugmentedStructures } from "../../types/AugmentedStructures.js";
+
 import type { CloneableTypeStructure } from "../../types/CloneableStructure.js";
 
 import { WRITER_FUNCTION_KEY } from "../WriterStructuresBase.js";
+
+import type { JSDocImpl } from "../standard/JSDocImpl.js";
+
+import type { TypeStructures } from "./TypeStructures.js";
 
 import TypeStructuresBase from "./TypeStructuresBase.js";
 

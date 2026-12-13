@@ -1,12 +1,12 @@
 import { type CodeBlockWriter } from "ts-morph";
 
-import type { AugmentedStructures } from "../../exports.js";
-
 import { TypeStructureKind } from "../../base/TypeStructureKind.js";
 
 import { TypeStructureClassesMap } from "../../base/TypeStructureClassesMap.js";
 
 import { STRUCTURE_CHILDREN } from "../../base/symbolKeys.js";
+
+import type { AugmentedStructures } from "../../types/AugmentedStructures.js";
 
 import type { CloneableTypeStructure } from "../../types/CloneableStructure.js";
 

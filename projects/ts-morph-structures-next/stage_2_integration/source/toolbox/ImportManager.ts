@@ -6,10 +6,6 @@ import {
   type ImportDeclarationStructure,
 } from "ts-morph";
 
-import type {
-  SourceFileImpl,
-} from "../../snapshot/source/exports.js";
-
 import {
   ImportDeclarationImpl
 } from "../structures/standard/ImportDeclarationImpl.js";
@@ -17,6 +13,10 @@ import {
 import {
   ImportSpecifierImpl
 } from "../structures/standard/ImportSpecifierImpl.js";
+
+import type {
+  SourceFileImpl,
+} from "../structures/standard/SourceFileImpl.js";
 
 import type {
   AddImportContext,
