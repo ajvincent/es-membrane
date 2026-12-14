@@ -35,9 +35,9 @@ describe("Expressions:", () => {
     expect(expression.getKind()).toBe(SyntaxKind.ElementAccessExpression);
   });
 
-  it("PropertyAccess does not contain ElementAccess", () => {
-    setExpression("b.c[a]");
-    expect(expression.getKind()).toBe(SyntaxKind.ElementAccessExpression);
+  it("PropertyAccess can contain ElementAccess", () => {
+    setExpression("b[0].c");
+    expect(expression.getKind()).toBe(SyntaxKind.PropertyAccessExpression);
   });
 
   it("QuestionDotDotDotToken is something to pay attention to", () => {
